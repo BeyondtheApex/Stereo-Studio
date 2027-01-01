@@ -15,3 +15,9 @@ add_test(NAME studio.gpu.stream COMMAND Python3::Interpreter -B "${transferStudy
   --exe "$<TARGET_FILE:studio_transfer_study>" --out "${CMAKE_CURRENT_BINARY_DIR}/stream")
 set_tests_properties(studio.gpu.transfers studio.gpu.stream PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 90
   ENVIRONMENT "FRAME_WORK=${STUDIO_WORK};VULKAN_SDK=${SDK}")
+
+add_executable(studio_upload_ranges "${transferStudy}/UploadRanges.cpp")
+target_link_libraries(studio_upload_ranges PRIVATE studio_renderer studio_json)
+set_target_properties(studio_upload_ranges PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${AppBin}")
+add_test(NAME studio.gpu.upload_ranges COMMAND studio_upload_ranges)
+set_tests_properties(studio.gpu.upload_ranges PROPERTIES TIMEOUT 60 ENVIRONMENT "VK_LAYER_VALIDATE_SYNC=1")

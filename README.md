@@ -23,6 +23,23 @@ node authoring/build.mjs creation/late-train.ts
 
 在另一个终端重新编译同一份场景，播放器会自动加载更新。仅构建独立运行时可用 ./tools/build.ps1 -RuntimeOnly。仅构建渲染器可用 ./tools/build.ps1 -RendererOnly。
 
+### 独立宿主的控制通道与上传测试
+
+Windows 上需要本机遥测和配置时，用 `-RendererOnly -ControlPort` 构建 `studio_control_port`。它只负责命名管道、排队及现有协议编解码。宿主创建 `studio::control::Port` 并在自己的更新循环中调用 `poll`，自行决定可用命令、状态与回执。参见 [最小宿主](tests/runtime/ControlHost.cpp) 和 [订阅与重连测试](tests/runtime/standalone_control.py)。默认独立渲染器保持原有依赖。
+
+~~~powershell
+. ./tools/env.ps1
+./tools/build.ps1 -RendererOnly -ControlPort -Target studio_control_host -Configure
+./tools/build.ps1 -RendererOnly -ControlPort -Target studio_upload_ranges
+$b = Join-Path $workspace 'build/renderer-control'
+ctest --test-dir $b -R '^studio\.(renderer\.control|gpu\.upload_ranges)$' --output-on-failure
+& "$b/bin/studio_upload_ranges.exe" --measure "$b/ranges.json"
+~~~
+
+用外部项目接入时，先执行 `python -B tools/fetch.py --renderer-control`，在 `-DSTUDIO_RENDERER_ONLY=ON` 基础上增加 `-DSTUDIO_RENDERER_CONTROL=ON`，用 `target_link_libraries(my_host PRIVATE studio_renderer studio_control_port)` 链接。传输层头文件是 `runtime/control/Port.hpp`。通道名称由宿主显式指定。
+
+`studio_upload_ranges` 也可在普通渲染器构建中运行。四组实验每次写入 16 KiB，分别检查连续写、相邻段合并、256 个离散段逐段写和单命令多区域复制。在三个槽位退役后逐字节核对目标与未改动的间隔。默认启用校验层。`--measure` 关闭校验层，记录四次预热后的 64 个样本及复制节点数、容量迁移、槽位重试和 CPU、GPU 用时。最后三次校验读回不计入计时。
+
 ## 示例项目
 
 | 入口 | 内容 |

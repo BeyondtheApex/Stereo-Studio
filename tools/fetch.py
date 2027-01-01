@@ -36,9 +36,11 @@ if __name__=='__main__':
     selected=parser.add_mutually_exclusive_group()
     selected.add_argument("--runtime-only",action="store_true",help="Only fetch standalone Runtime dependencies")
     selected.add_argument("--renderer-only",action="store_true",help="Only fetch standalone renderer dependencies")
+    selected.add_argument("--renderer-control",action="store_true",help="Standalone renderer and local control transport")
     selected.add_argument("--without-physics",action="store_true",help="Full application excluding PhysX")
     args=parser.parse_args()
     names=("json",) if args.renderer_only else ("json","enki","entt","spsc") if args.runtime_only else pins
+    if args.renderer_control:names=("json","spsc")
     if args.without_physics:names=[name for name in names if name!="px"]
     with cf.ThreadPoolExecutor(4) as pool:
         list(pool.map(checkout,((name,pins[name]) for name in names)))
