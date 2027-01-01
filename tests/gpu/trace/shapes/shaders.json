@@ -1,0 +1,22 @@
+{
+  "skin": {
+    "file": "Shapes.slang",
+    "entry": "skin",
+    "stage": "compute"
+  },
+  "project": {
+    "file": "Shapes.slang",
+    "entry": "project",
+    "stage": "vertex"
+  },
+  "raster": {
+    "file": "Shapes.slang",
+    "entry": "raster",
+    "stage": "fragment"
+  },
+  "inspectSurface": {
+    "file": "Shapes.slang",
+    "entry": "inspectSurface",
+    "stage": "compute"
+  }
+}

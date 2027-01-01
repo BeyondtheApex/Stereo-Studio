@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "settings": {
+    "size": "1920x1080",
+    "fps": 90,
+    "rate": 120,
+    "warmup": 45,
+    "every": 89,
+    "budgetMs": 11.11111111111111
+  },
+  "assets": {
+    "assets/characters/studio.glb": "6241e2c7e4cd75aa4f303919b1fe78407bb5d30baa2f6b874f6fb9054420dc83",
+    "assets/characters/companion.glb": "fd28741177f5dda9942aa444b3035d11d07d80f7b70044445ececb1586d98d5f",
+    "assets/characters/studio.face.json": "a3b46289efc599eec4e3e1344e8058f08c75131cbabc15f9fcb90162b91b4f10",
+    "assets/characters/companion.face.json": "12c99714f3cb4d2d41879790e113818b42c80ee572d583ecfa40dfd538a55f13"
+  },
+  "cases": {
+    "rigid": {
+      "source": "authoring/studio.ir.json",
+      "ir": "eb4e68187d500d21bf3c9915651955686ccc68e7981af3cd878dca96066d25ae",
+      "frames": 721,
+      "flags": [],
+      "assets": [
+        "assets/characters/studio.glb",
+        "assets/characters/studio.face.json"
+      ],
+      "samples": 1,
+      "roles": 1,
+      "instances": 161
+    },
+    "mixed": {
+      "source": "authoring/studio.ir.json",
+      "ir": "eb4e68187d500d21bf3c9915651955686ccc68e7981af3cd878dca96066d25ae",
+      "frames": 721,
+      "flags": [
+        "--pad",
+        "--fluid"
+      ],
+      "assets": [
+        "assets/characters/studio.glb",
+        "assets/characters/studio.face.json"
+      ],
+      "samples": 1,
+      "roles": 1,
+      "instances": 161
+    },
+    "cast": {
+      "source": "creation/meeting.ir.json",
+      "ir": "07f146cbb81a8d66c2d9ed14635d95001b1ace5febfe6ce7f7cdc8821d081259",
+      "frames": 796,
+      "flags": [],
+      "assets": [
+        "assets/characters/companion.glb",
+        "assets/characters/studio.glb",
+        "assets/characters/companion.face.json",
+        "assets/characters/studio.face.json"
+      ],
+      "samples": 4,
+      "roles": 2,
+      "instances": 104,
+      "shader": "b43cefb2f8a1e7a25c265dff92f25c0c76e3218905b813635070533564554d2e"
+    },
+    "directed": {
+      "source": "creation/tidelight.ir.json",
+      "ir": "9c6ae298ba799d80fab60412db34c63ebda07fe900151c9a84751c198f7a64da",
+      "frames": 757,
+      "flags": [],
+      "assets": [
+        "assets/characters/studio.glb",
+        "assets/characters/studio.face.json"
+      ],
+      "samples": 4,
+      "roles": 1,
+      "instances": 487,
+      "shader": "b0abe84800d88939dc8de1d28eb3c3957b1fae4590f9a0dba9995f8debe86e1e"
+    }
+  },
+  "archivedShaders": [
+    {
+      "cast": {
+        "module": "e6b8ec84c22b6221e110f1360587c08633ef4575f7e106894de4a07fde9770fd",
+        "ir": "79481dcc203e05fd7f553655516a71b9d565a0c3122c1bb650c274e65c322ec6",
+        "shader": "e3139e296faa4f1c4128bd017791c09f67d8f6c01c5839f931fba064f3500bea"
+      },
+      "directed": {
+        "module": "a1572d616b9ffff3d125ca7849f58f2f2e1d2f3b6bb66c39f5a5f5b72b5f4919",
+        "ir": "2fb619837062364185d95ac76a3d32dfa4e6bdeb1f70f749ec5bf11db6fb3706",
+        "shader": "566a7d4d7bcfea3f7e2d22dadebe97f7b98d4c0a1dd5bf21f4dbe7e5f28b15e4"
+      }
+    },
+    {
+      "cast": {
+        "module": "8a7bf31c7fc3c2ca1439bc474302b2f3edac792d2a22f7cd31d1ec7546fe49fd",
+        "ir": "5ab1136e43aa99b71ad6caac6b2ad47c70563babf470341da29a17aa83912db4",
+        "shader": "7db28a62bff7f462a231d86fe87c9d1e4eb4f19e2a8267f1fb4df009f56b3290"
+      },
+      "directed": {
+        "module": "ed46fac89c009177e7a9b8e4962924a619cce59d389340ab5c334a71030b89fc",
+        "ir": "781628b6bb11e47c488f5dc70aa17a6e66a0b8ff705858de624256d03db9e04f",
+        "shader": "6cb938c16e4b8688a3facdb9592b9d192dae28aa8524beaeaa6f0cce3bf53101"
+      }
+    },
+    {
+      "cast": {
+        "module": "d4a51a8fe35aade582cbd1bcc86ece1ec92f1e61796e99368a968aed28fcc58d",
+        "ir": "84184ca9580c0e42ad9899eb89030df4b7e106dc42ce29d54d50c8a0c1e237a0",
+        "shader": "ccf214f40b5b22bf601960269ad48e389f643213bcd3e55d2d75e6fffab6b370"
+      },
+      "directed": {
+        "module": "8ce784a4f7cc743690510eb4a522bf177f728d53dbba7e87882ddd931911bcf3",
+        "ir": "7f586f80ca5fac52de368bab16b647081f4513da18daf9fc26c8ecce57148d8f",
+        "shader": "39f9210568b8bd49f8ae524d773ab5ee5ef338ac84e01d061f9da6770baeeda6"
+      }
+    },
+    {
+      "cast": {
+        "module": "a0d51d3b4e4cb326956713a0141c0eff7a66d92bc9e8f7b6aceb957823cebbe6",
+        "ir": "59e6f1de2bed12cc24df79c3627058bc5b96714d1610f89f3d164fa9c782fd01",
+        "shader": "0fadb872e69119814330c5eb8b1d6df7849c1ad702f94accccf92f5ab325170f"
+      },
+      "directed": {
+        "module": "254e443ea56eb268d25554e42a71b934f876fecb5cf5119687be728dbd0dd36f",
+        "ir": "91ecdc41407453bb05b4c21670af4812977ffdc3f88816b98c5979fd863f3705",
+        "shader": "770015b79895d766e6f059031602e5908fa166937f3a95255e49cd4aec5ecbf6"
+      }
+    },
+    {
+      "cast": {
+        "module": "fc41aa8d8bd804e9569ddc2eaab66edb9a90d3ef76a77d81041300a05228ade9",
+        "ir": "5906bb88f6aaddade2e38add6cfe94d5f8df2ce66ff0b83f7a71ae7a91f5ddd5",
+        "shader": "3d424ed25fb091109f73415093d5374e224b72f67acb62cf604bd587bf5a49ca"
+      },
+      "directed": {
+        "module": "b496214720baef5cabcc76f1a33a198d2e8b853f0a28d6d1a87241da49376b71",
+        "ir": "a0d94f362acac98f1407121cc6584207ca34a6b13e9a2eb9847cce8bb1939fd6",
+        "shader": "d873d0e007e46605c029696fe2692c4bdb6266a63d8bd51e1d8292ca1f08cc8e"
+      }
+    }
+  ]
+}

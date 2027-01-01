@@ -1,0 +1,31 @@
+{
+  "$include": [
+    "../../../../shaders/standard/shaders.json",
+    "../../../../shaders/standard/mesh/shaders.json"
+  ],
+  "byIndex": {
+    "file": "Tiles.slang",
+    "entry": "byIndex",
+    "stage": "vertex"
+  },
+  "shade": {
+    "file": "Tiles.slang",
+    "entry": "shade",
+    "stage": "fragment"
+  },
+  "compact": {
+    "file": "Tiles.slang",
+    "entry": "compact",
+    "stage": "mesh"
+  },
+  "assign": {
+    "file": "Tiles.slang",
+    "entry": "assign",
+    "stage": "task"
+  },
+  "assigned": {
+    "file": "Tiles.slang",
+    "entry": "assigned",
+    "stage": "mesh"
+  }
+}

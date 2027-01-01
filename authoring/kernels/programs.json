@@ -1,0 +1,5 @@
+{
+    "interpolate": {"entry": "sampleRecords", "temporal": true},
+    "jointApply": {"defines": {"WORLD_X": 1, "WORLD_Y": 3, "WORLD_Z": 2, "SENSOR_X": 1, "SENSOR_Y": 3, "SENSOR_Z": 2, "POSITION_OFFSET": 8, "ROTATION_OFFSET": 20}},
+    "jointIndex": {"defines": {"GRID_WIDTH": 64, "ID_OFFSET": 0}}
+}

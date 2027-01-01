@@ -1,0 +1,2 @@
+static const uint scale = 5u;
+static const uint offset = 71u;

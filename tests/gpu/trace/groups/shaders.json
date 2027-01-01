@@ -1,0 +1,13 @@
+{
+  "leafVertex": {"file":"Garden.slang","entry":"leafVertex","stage":"vertex"},
+  "leafFragment": {"file":"Garden.slang","entry":"leafFragment","stage":"fragment"},
+  "light": {"file":"Garden.slang","entry":"light","stage":"raygeneration"},
+  "sky": {"file":"Garden.slang","entry":"sky","stage":"miss"},
+  "trim": {"file":"Garden.slang","entry":"trim","stage":"anyhit"},
+  "tint": {"file":"Garden.slang","entry":"tint","stage":"callable"},
+  "leafHit": {"file":"Garden.slang","entry":"leafHit","stage":"closesthit"},
+  "leafInline": {"file":"Garden.slang","entry":"leafInline","stage":"closesthit"},
+  "sphere": {"file":"Garden.slang","entry":"sphere","stage":"intersection"},
+  "sphereHit": {"file":"Garden.slang","entry":"sphereHit","stage":"closesthit"},
+  "sphereInline": {"file":"Garden.slang","entry":"sphereInline","stage":"closesthit"}
+}

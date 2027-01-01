@@ -1,0 +1,727 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Studio motion library, authored gestures and travel tests"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Travel",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        -0.22310636213174545,
+        0,
+        0.9747941070689433
+      ],
+      "children": [
+        1
+      ]
+    },
+    {
+      "name": "Pelvis",
+      "translation": [
+        0,
+        0.93,
+        0
+      ],
+      "rotation": [
+        0,
+        0.0649542388347826,
+        0,
+        0.9978882436713011
+      ],
+      "children": [
+        2
+      ]
+    },
+    {
+      "name": "Chest",
+      "translation": [
+        0,
+        0.31,
+        0
+      ],
+      "rotation": [
+        0,
+        -0.0649542388347826,
+        0,
+        0.9978882436713011
+      ],
+      "children": [
+        3,
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "name": "Studio:Head",
+      "translation": [
+        0,
+        0.18,
+        0
+      ],
+      "rotation": [
+        0.08489768280241602,
+        0,
+        0,
+        0.9963896745022904
+      ]
+    },
+    {
+      "name": "Studio:neck",
+      "translation": [
+        0,
+        0.11,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "UpperArm.R",
+      "translation": [
+        -0.178,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.31456656061611776,
+        0.9492354180824408
+      ],
+      "children": [
+        6
+      ]
+    },
+    {
+      "name": "LowerArm.R",
+      "translation": [
+        -0.184,
+        -0.098,
+        0
+      ],
+      "rotation": [
+        0,
+        -0.37555913674750124,
+        0,
+        0.9267984326731847
+      ],
+      "children": [
+        7
+      ]
+    },
+    {
+      "name": "Wrist.R",
+      "translation": [
+        -0.18,
+        -0.1,
+        0
+      ],
+      "rotation": [
+        0.17410813759359595,
+        0,
+        0,
+        0.9847265389049334
+      ]
+    },
+    {
+      "name": "UpperArm.L",
+      "translation": [
+        0.178,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.31456656061611776,
+        0.9492354180824408
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "wave",
+      "samplers": [
+        {
+          "input": 0,
+          "output": 1,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 2,
+          "output": 3,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 4,
+          "output": 5,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 6,
+          "output": 7,
+          "interpolation": "CUBICSPLINE"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 5,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 6,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 7,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 3,
+          "target": {
+            "node": 3,
+            "path": "rotation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "offer",
+      "samplers": [
+        {
+          "input": 8,
+          "output": 9,
+          "interpolation": "CUBICSPLINE"
+        },
+        {
+          "input": 10,
+          "output": 11,
+          "interpolation": "CUBICSPLINE"
+        },
+        {
+          "input": 12,
+          "output": 13,
+          "interpolation": "CUBICSPLINE"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 5,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 6,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 7,
+            "path": "rotation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nod",
+      "samplers": [
+        {
+          "input": 14,
+          "output": 15,
+          "interpolation": "CUBICSPLINE"
+        },
+        {
+          "input": 16,
+          "output": 17,
+          "interpolation": "STEP"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 3,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 4,
+            "path": "rotation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "advance",
+      "samplers": [
+        {
+          "input": 18,
+          "output": 19,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 20,
+          "output": 21,
+          "interpolation": "LINEAR"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 1,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 1,
+            "path": "rotation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "quarterTurn",
+      "samplers": [
+        {
+          "input": 22,
+          "output": 23,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 24,
+          "output": 25,
+          "interpolation": "LINEAR"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 1,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 1,
+            "path": "rotation"
+          }
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 8,
+      "min": [
+        0
+      ],
+      "max": [
+        2.38
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 8
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 11,
+      "min": [
+        0
+      ],
+      "max": [
+        2.38
+      ]
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 11
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 9,
+      "min": [
+        0
+      ],
+      "max": [
+        2.38
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 9
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 4,
+      "min": [
+        0
+      ],
+      "max": [
+        2.38
+      ]
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 12
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 4,
+      "min": [
+        0
+      ],
+      "max": [
+        1.96
+      ]
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 12
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 4,
+      "min": [
+        0
+      ],
+      "max": [
+        1.96
+      ]
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 12
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 4,
+      "min": [
+        0
+      ],
+      "max": [
+        1.96
+      ]
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 12
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 4,
+      "min": [
+        0
+      ],
+      "max": [
+        0.92
+      ]
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 12
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 3,
+      "min": [
+        0
+      ],
+      "max": [
+        0.49
+      ]
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 3
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 3,
+      "min": [
+        0.25
+      ],
+      "max": [
+        1.25
+      ]
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5126,
+      "type": "VEC3",
+      "count": 3
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 2,
+      "min": [
+        0.25
+      ],
+      "max": [
+        1.25
+      ]
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 2
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 3,
+      "min": [
+        0.25
+      ],
+      "max": [
+        1.25
+      ]
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5126,
+      "type": "VEC3",
+      "count": 3
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5126,
+      "type": "SCALAR",
+      "count": 2,
+      "min": [
+        0.25
+      ],
+      "max": [
+        1.25
+      ]
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5126,
+      "type": "VEC4",
+      "count": 2
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 32
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 32,
+      "byteLength": 128
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 160,
+      "byteLength": 44
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 204,
+      "byteLength": 176
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 380,
+      "byteLength": 36
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 416,
+      "byteLength": 144
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 560,
+      "byteLength": 16
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 768,
+      "byteLength": 16
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 784,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 976,
+      "byteLength": 16
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 992,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1184,
+      "byteLength": 16
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1200,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1392,
+      "byteLength": 16
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1408,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1600,
+      "byteLength": 12
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1612,
+      "byteLength": 48
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1660,
+      "byteLength": 12
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1672,
+      "byteLength": 36
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1708,
+      "byteLength": 8
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1716,
+      "byteLength": 32
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1748,
+      "byteLength": 12
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1760,
+      "byteLength": 36
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1796,
+      "byteLength": 8
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1804,
+      "byteLength": 32
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1836,
+      "uri": "data:application/octet-stream;base64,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"
+    }
+  ]
+}

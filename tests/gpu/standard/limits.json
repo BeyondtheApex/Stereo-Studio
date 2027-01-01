@@ -1,0 +1,5 @@
+{
+  "seed":{"file":"Limits.slang","stage":"compute","entry":"seed"},
+  "vertexMain":{"file":"Limits.slang","stage":"vertex","entry":"vertexMain"},
+  "fragmentMain":{"file":"Limits.slang","stage":"fragment","entry":"fragmentMain"}
+}

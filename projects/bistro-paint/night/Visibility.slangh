@@ -1,0 +1,27 @@
+#include "Cube.slangh"
+[[vk::binding(18)]] StructuredBuffer<uint2> blocker;
+
+// Filter comparisons rather than distances. A thin near obstacle should
+// cover a fraction of a light without pulling the far wall towards it.
+float unblocked(uint2 samples, float threshold, float slope) {
+    uint4 shifts=uint4(0,8,16,24);
+    float4 a=float4((samples.x>>shifts)&255u);
+    float4 b=float4((samples.y>>shifts)&255u);
+    return dot(saturate((a-threshold)*slope)+saturate((b-threshold)*slope),.125);
+}
+float lampVisibility(uint id, float3 ray, float r, float reach, float incidence) {
+    float2 w;
+    uint base=6*faceArea*id+cubeTexel(ray,w);
+    // Each distance is a sample across an angular footprint. Include the
+    // receiver plane in the lit side of the comparison, including its
+    // depth slope near grazing incidence.
+    float penumbra=.10+.045*r;
+    float slopeBias=.025*r*(1-incidence)/max(.32,incidence);
+    float threshold=(r-penumbra-slopeBias)*255/reach;
+    float slope=reach/(255*penumbra);
+    float top=lerp(unblocked(blocker[base],threshold,slope),
+                   unblocked(blocker[base+1],threshold,slope),w.x);
+    float bottom=lerp(unblocked(blocker[base+faceSide],threshold,slope),
+                      unblocked(blocker[base+faceSide+1],threshold,slope),w.x);
+    return lerp(top,bottom,w.y);
+}

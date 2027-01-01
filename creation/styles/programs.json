@@ -1,0 +1,25 @@
+{
+    "studio:creation/afterlight.slang": [
+        "posterSurface",
+        "posterFinish"
+    ],
+    "studio:creation/styles/armillary.slang": [
+        "engravedSurface",
+        "engravedFinish"
+    ],
+    "studio:creation/styles/moon-paper.slang": [
+        "paperSurface",
+        "paperFinish"
+    ],
+    "studio:creation/styles/contact-light.slang": [
+        "horizonAO",
+        "cleanAO",
+        "applyAO"
+    ],
+    "studio:creation/styles/skin.slang": [
+        "handZone",
+        "skinResponse",
+        "handSkin",
+        "nailFinish"
+    ]
+}

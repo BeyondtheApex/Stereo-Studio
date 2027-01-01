@@ -1,0 +1,17 @@
+# The launcher chooses this test-only runtime per subprocess. Never install it.
+if(TARGET studio_xr_sim)
+  get_target_property(studio_xr_manifest studio_xr_sim STUDIO_MANIFEST)
+  return()
+endif()
+add_library(studio_xr_sim SHARED "${CMAKE_CURRENT_LIST_DIR}/Runtime.cpp")
+target_include_directories(studio_xr_sim PRIVATE "${DEPS}/xr/include")
+target_link_libraries(studio_xr_sim PRIVATE Vulkan::Vulkan)
+target_compile_definitions(studio_xr_sim PRIVATE XR_USE_GRAPHICS_API_VULKAN _CRT_SECURE_NO_WARNINGS)
+target_compile_features(studio_xr_sim PRIVATE cxx_std_23)
+if(MSVC)
+  target_compile_options(studio_xr_sim PRIVATE /W4 /utf-8 /permissive- /Zc:__cplusplus /bigobj /Zc:preprocessor)
+endif()
+set(studio_xr_manifest "${CMAKE_CURRENT_BINARY_DIR}/runtime-$<CONFIG>.json")
+set_property(TARGET studio_xr_sim PROPERTY STUDIO_MANIFEST "${studio_xr_manifest}")
+file(GENERATE OUTPUT "${studio_xr_manifest}" CONTENT
+  "{\n  \"file_format_version\": \"1.0.0\",\n  \"runtime\": {\"library_path\": \"$<TARGET_FILE:studio_xr_sim>\", \"name\":\"Studio test runtime\"}\n}\n")

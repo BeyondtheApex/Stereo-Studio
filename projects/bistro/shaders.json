@@ -1,0 +1,96 @@
+{
+  "classify": {
+    "file": "Geometry.slang",
+    "stage": "compute",
+    "entry": "classify"
+  },
+  "project": {
+    "file": "Geometry.slang",
+    "stage": "vertex",
+    "entry": "project"
+  },
+  "geometry": {
+    "file": "Geometry.slang",
+    "stage": "fragment",
+    "entry": "geometry",
+    "indexed": true
+  },
+  "decal": {
+    "file": "Geometry.slang",
+    "stage": "fragment",
+    "entry": "decal",
+    "indexed": true
+  },
+  "glass": {
+    "file": "Geometry.slang",
+    "stage": "fragment",
+    "entry": "glass",
+    "indexed": true
+  },
+  "lighting": {
+    "file": "Lighting.slang",
+    "stage": "compute",
+    "entry": "lighting",
+    "queries": true,
+    "indexed": true
+  },
+  "reproject": {
+    "file": "Filter.slang",
+    "stage": "compute",
+    "entry": "reproject"
+  },
+  "denoise": {
+    "file": "Filter.slang",
+    "stage": "compute",
+    "entry": "denoise"
+  },
+  "temporal": {
+    "file": "Filter.slang",
+    "stage": "compute",
+    "entry": "temporal"
+  },
+  "bright": {
+    "file": "Display.slang",
+    "stage": "compute",
+    "entry": "bright"
+  },
+  "finish": {
+    "file": "Display.slang",
+    "stage": "compute",
+    "entry": "finish"
+  },
+  "detailed": {
+    "file": "Geometry.slang",
+    "stage": "fragment",
+    "entry": "detailed",
+    "indexed": true
+  },
+  "audit": {
+    "file": "Lighting.slang",
+    "stage": "compute",
+    "entry": "audit",
+    "queries": true,
+    "indexed": true
+  },
+  "transmit": {
+    "file": "Lighting.slang",
+    "stage": "compute",
+    "entry": "transmit",
+    "queries": true,
+    "indexed": true
+  },
+  "secondary": {
+    "file": "Lighting.slang",
+    "stage": "compute",
+    "entry": "secondary",
+    "queries": true,
+    "indexed": true
+  },
+  "integrate": {
+    "file": "Lighting.slang",
+    "stage": "compute",
+    "entry": "integrate",
+    "queries": true,
+    "indexed": true
+  }
+}

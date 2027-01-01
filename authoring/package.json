@@ -1,0 +1,16 @@
+{
+  "name": "studio-authoring",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node ../tests/authoring/test.mjs"
+  }
+}

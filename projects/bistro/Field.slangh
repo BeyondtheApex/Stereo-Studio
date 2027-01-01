@@ -1,0 +1,92 @@
+// An ambient cube stores irradiance/pi on the six signed axes. The fourth
+// component is the clipped first-hit distance in units of the cell diagonal.
+// Only daylight is captured. All punctual illumination is evaluated at runtime.
+[[vk::binding(40)]] StructuredBuffer<float4> volumes;
+[[vk::binding(41)]] StructuredBuffer<uint2> field;
+[[vk::binding(42)]] RWStructuredBuffer<uint2> fieldOut;
+groupshared float4 sums[6][64];
+uint2 compressCube(float4 v){
+    uint4 a=f32tof16(v);
+    return a.xz|(a.yw<<16);
+}
+float4 readCube(uint index){
+    uint2 word=field[index];
+    return f16tof32(uint4(word.x&65535u,word.x>>16,word.y&65535u,word.y>>16));
+}
+[shader("compute")]
+[numthreads(64,1,1)]
+void integrate(uint3 gid:SV_GroupID,uint lane:SV_GroupIndex){
+    uint id=gid.x;
+    uint zone=id<uint(volumes[3].w)?0u:2u;
+    float4 origin=volumes[zone];
+    uint4 shape=uint4(volumes[zone+1]);
+    uint cell=id-shape.w;
+    uint3 ijk=uint3(cell%shape.x,(cell/shape.x)%shape.y,cell/(shape.x*shape.y));
+    float3 P=origin.xyz+origin.w*float3(ijk);
+    float3 L=unit(frame[4].xyz);
+    float4 lobes[6];
+    [unroll]for(uint k=0;k<6;k++)lobes[k]=0;
+    [loop]for(uint i=lane;i<256;i+=64){
+        float y=(float(i)+.5)*(2./256.)-1.;
+        float r=sqrt(1-y*y),a,c;
+        sincos(2.39996323*float(i),a,c);
+        float3 wi=float3(c*r,y,a*r);
+        Hit hit=nearest(P,wi,100.);
+        float4 v=0;
+        if(hit.t<0)v=float4(environment(wi,0),1.);
+        else{
+            float3 face;
+            Surface m=evaluate(hit,-wi,origin.w*.08+hit.t*.03,face);
+            float3 Q=P+wi*hit.t+face*.003;
+            float nl=dot(m.n,L);
+            if(nl>0&&!shadow(Q,L,110.))v.rgb=solar()*m.albedo*(nl/PI);
+            v.w=saturate(hit.t/(1.73205*origin.w));
+        }
+        [unroll]for(uint j=0;j<3;j++){
+            lobes[j*2]+=max(0.,wi[j])*v;
+            lobes[j*2+1]+=max(0.,-wi[j])*v;
+        }
+    }
+    [unroll]for(uint k=0;k<6;k++)sums[k][lane]=lobes[k];
+    GroupMemoryBarrierWithGroupSync();
+    for(uint size=32;size>0;size>>=1){
+        if(lane<size){
+            [unroll]for(uint j=0;j<6;j++)sums[j][lane]+=sums[j][lane+size];
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if(lane<6){
+        float4 value=sums[lane][0]*(4./256.);
+        value.w=saturate(value.w);
+        fieldOut[id*6+lane]=compressCube(value);
+    }
+}
+
+float3 daylightTail(float3 P,float3 N){
+    float3 uvw=(P-volumes[0].xyz)/volumes[0].w;
+    uint zone=all(uvw>=0)&&all(uvw<volumes[1].xyz-1.)?0u:2u;
+    float4 origin=volumes[zone];
+    uint4 shape=uint4(volumes[zone+1]);
+    uvw=(P-origin.xyz)/origin.w;
+    if(any(uvw<0)||any(uvw>=float3(shape.xyz)-1.))return diffuseEnv(N)*.38;
+    uint3 cell=uint3(uvw);
+    float3 t=frac(uvw);
+    uint3 signs=uint3(N.x<0,N.y<0,N.z<0);
+    float3 radiance=0;
+    float total=0;
+    [loop]for(uint i=0;i<8;i++){
+        uint3 offset=uint3(i&1,(i>>1)&1,i>>2);
+        uint3 xyz=cell+offset;
+        uint at=6*(shape.w+xyz.x+shape.x*(xyz.y+shape.y*xyz.z));
+        float3 w=lerp(1.-t,t,float3(offset));
+        float3 delta=float3(offset)-t;
+        // Prefer probes in front of the surface. The openness term
+        // downweights directions that run straight into nearby walls.
+        float4 value=N.x*N.x*readCube(at+signs.x)+N.y*N.y*readCube(at+2+signs.y)+N.z*N.z*readCube(at+4+signs.z);
+        float weight=w.x*w.y*w.z*saturate(.35+dot(N,unit(delta)));
+        weight*=.1+.9*value.w;
+        radiance+=weight*value.rgb;
+        total+=weight;
+    }
+    return radiance/max(total,.0001);
+}

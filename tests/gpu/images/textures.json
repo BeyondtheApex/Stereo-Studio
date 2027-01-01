@@ -1,0 +1,4 @@
+{
+  "stamp": {"file":"Textures.slang","stage":"compute","entry":"stamp"},
+  "inspect": {"file":"Textures.slang","stage":"compute","entry":"inspect"}
+}

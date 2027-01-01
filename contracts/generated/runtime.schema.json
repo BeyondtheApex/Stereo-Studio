@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studio.invalid/contracts.json",
+  "$defs": {
+    "RuntimeEntitySpec": {
+      "type": "object",
+      "properties": {
+        "space": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        }
+      },
+      "required": [
+        "space",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeColumn": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "layout": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 16384
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "maxItems": 65536
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "maxItems": 4194304
+        }
+      },
+      "required": [
+        "name",
+        "layout",
+        "stride",
+        "capacity",
+        "owners",
+        "words"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeIR": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "studio-runtime"
+        },
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "fixedHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 480
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeEntitySpec"
+          },
+          "maxItems": 65536
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeColumn"
+          },
+          "maxItems": 4096
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "fixedHz",
+        "entities",
+        "modules",
+        "events"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

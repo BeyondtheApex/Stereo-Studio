@@ -1,0 +1,71 @@
+#ifndef STUDIO_STANDARD_LIGHTING
+#define STUDIO_STANDARD_LIGHTING
+#include "Material.slangh"
+
+struct Incident {
+    float3 direction,radiance;
+    float visibility;
+};
+[[vk::binding(9,0)]] StructuredBuffer<FrameLight> lighting;
+[[vk::binding(10,0)]] StructuredBuffer<PointLight> lights;
+[[vk::binding(11,0)]] Texture2D<float> shadowMap;
+
+float visibilityAt(FrameLight frame,float3 p) {
+    if(frame.flags.y==0)return 1.;
+    float4 clip=frame.shadow.project(p);
+    if(clip.w<=0.)return 1.;
+    float3 ndc=clip.xyz/clip.w;
+    float2 uv=ndc.xy*.5+.5;
+    if(any(uv<0.)||any(uv>=1.)||ndc.z<0.||ndc.z>1.)return 1.;
+    uint width,height;
+    shadowMap.GetDimensions(width,height);
+    float front=shadowMap.Load(int3(int2(uv*float2(width,height)),0));
+    return ndc.z<=front+frame.sun.w?1.:0.;
+}
+Incident directionalLight(FrameLight frame,float3 p) {
+    Incident key;
+    key.direction=normalize(frame.sun.xyz);
+    key.radiance=frame.radiance.rgb*frame.radiance.a;
+    key.visibility=visibilityAt(frame,p);
+    return key;
+}
+Incident localLight(PointLight lamp,float3 p) {
+    Incident light;
+    light.radiance=localRadiance(lamp.position.xyz-p,lamp.energy,lamp.position.w,light.direction);
+    light.visibility=1.;
+    return light;
+}
+
+// A project can replace this response alone and keep the input streams,
+// light iteration, visibility, indirect light, emission and output layout.
+interface ILightResponse {
+    float3 evaluate(Surface surface,Incident light);
+}
+struct MetallicRoughness : ILightResponse {
+    float3 evaluate(Surface s,Incident light) {
+        float3 f0=lerp(float3(.038),s.albedo,s.metallic);
+        float3 diff=s.albedo*(1.-s.metallic);
+        float nl=dot(s.normal,light.direction);
+        return directResponse(s.normal,s.view,light.direction,nl,diff,f0,s.roughness,0.);
+    }
+};
+float3 directLighting<T:ILightResponse>(Surface s,FrameLight frame,T model) {
+    Incident sun=directionalLight(frame,s.position);
+    float3 sum=model.evaluate(s,sun)*sun.radiance*sun.visibility;
+    for(uint i=0;i<frame.flags.x;i++){
+        Incident light=localLight(lights[i],s.position);
+        sum+=model.evaluate(s,light)*light.radiance*light.visibility;
+    }
+    return sum;
+}
+float3 indirectLighting(Surface s,FrameLight frame) {
+    float3 f0=lerp(float3(.038),s.albedo,s.metallic);
+    float nv=saturate(dot(s.normal,s.view));
+    float3 reflected=environmentResponse(s.normal,s.view,nv,f0,s.roughness);
+    return s.occlusion*(frame.ambient.rgb*s.albedo*(1.-s.metallic)+frame.ambient.w*reflected);
+}
+float4 illuminate<T:ILightResponse>(Surface s,T model) {
+    FrameLight frame=lighting[0];
+    return compose(s,directLighting(s,frame,model)+indirectLighting(s,frame));
+}
+#endif

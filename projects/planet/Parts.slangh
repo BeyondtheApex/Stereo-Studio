@@ -1,0 +1,34 @@
+#include "Common.slangh"
+struct Part {float4 a,b,c,attr;uint4 mesh;};
+struct Vertex {float4 p,n;};
+[[vk::binding(1)]] StructuredBuffer<Part> parts;
+[[vk::binding(2)]] StructuredBuffer<Vertex> vertices;
+float3 partPos(Part m){return float3(m.a.w,m.b.w,m.c.w);}
+float3 world(Part m,float3 p){
+    return float3(dot(m.a.xyz,p),dot(m.b.xyz,p),dot(m.c.xyz,p))+partPos(m);
+}
+float3 normalOf(Part m,float3 n){
+    // Axis-aligned scale followed by a rotation, stored in three rows.
+    float3 lengths=m.a.xyz*m.a.xyz+m.b.xyz*m.b.xyz+m.c.xyz*m.c.xyz;
+    float3 q=n/lengths;
+    return unit(float3(dot(m.a.xyz,q),dot(m.b.xyz,q),dot(m.c.xyz,q)));
+}
+float3 baseColor(uint m){
+    static const float3 palette[]={
+        float3(.387,.444,.459),float3(.155,.196,.216),float3(.035,.057,.072),
+        float3(.91,.338,.043),float3(.57,.077,.034),float3(.77,.802,.758),
+        float3(.028,.088,.125),float3(1.,.92,.74),float3(1.,.255,.028),
+        float3(1.,.032,.009),float3(.46,.49,.52),float3(.142,.183,.201),
+        float3(.054,.071,.074),float3(.066,.098,.111),float3(.28,.79,1.),
+        float3(.28,.306,.315),float3(.014,.018,.021),float3(1.,.44,.097)
+    };
+    return palette[min(m,17u)];
+}
+float emission(uint m,float seed){
+    if(m==7)return 5.8;
+    if(m==8)return 10.;
+    if(m==9)return 2.+25.*ramp(.76,.96,sin(timeNow()*4.7+seed*.44));
+    if(m==14)return 3.;
+    if(m==17)return 7.;
+    return 0.;
+}

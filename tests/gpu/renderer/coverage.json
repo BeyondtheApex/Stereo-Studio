@@ -1,0 +1,6 @@
+{
+  "$include":["../../../shaders/standard/output/shaders.json"],
+  "sampleTriangle":{"file":"Coverage.slang","entry":"sampleTriangle","stage":"vertex"},
+  "cover":{"file":"Coverage.slang","entry":"cover","stage":"fragment"},
+  "level":{"file":"Coverage.slang","entry":"level","stage":"fragment"}
+}

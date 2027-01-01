@@ -1,0 +1,16 @@
+{
+  "tableDepth16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableDepth"},
+  "tableColor16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableColor"},
+  "tableId16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableId"},
+  "tableGuides16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableGuides"},
+  "tableLitColor16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableLitColor"},
+  "tableLitId16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableLitId"},
+  "tableLitGuides16": {"file":"Page16.slang","stage":"fragment","indexed":true,"entry":"tableLitGuides"},
+  "tableDepth256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableDepth"},
+  "tableColor256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableColor"},
+  "tableId256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableId"},
+  "tableGuides256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableGuides"},
+  "tableLitColor256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableLitColor"},
+  "tableLitId256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableLitId"},
+  "tableLitGuides256": {"file":"Page256.slang","stage":"fragment","indexed":true,"entry":"tableLitGuides"}
+}

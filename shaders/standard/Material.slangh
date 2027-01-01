@@ -1,0 +1,98 @@
+#ifndef STUDIO_STANDARD_MATERIAL
+#define STUDIO_STANDARD_MATERIAL
+#include "Geometry.slangh"
+#include "BRDF.slangh"
+#include "Coverage.slangh"
+
+[[vk::binding(4,0)]] StructuredBuffer<Parameters> materials;
+[[vk::binding(5,0)]] Texture2D<float4> baseMap;
+[[vk::binding(6,0)]] Texture2D<float4> normalMap;
+[[vk::binding(7,0)]] Texture2D<float4> packedMap;
+[[vk::binding(8,0)]] SamplerState materialSampler;
+
+struct Surface {
+    float3 position,normal,view;
+    float3 albedo,emission;
+    float roughness,metallic,occlusion,coverage;
+    float4 custom;
+    uint objectId;
+};
+
+float3 decodeBase(float3 c) {
+    return lerp(c/12.92,pow((c+.055)/1.055,2.4),step(.04045,c));
+}
+
+// Depth, shadow, color and motion all use this coverage test.
+float4 modulateBase(Interpolants i,Parameters m,float4 base) {
+    if(m.emission.w>0.)base.rgb=decodeBase(base.rgb);
+    base=modulateTexel(m.base*i.tint,base);
+    if(belowCutoff(base.a,m.factors.w))discard;
+    return base;
+}
+float4 sampleBase(Interpolants i,Parameters m) {
+#if defined(STUDIO_FILTERED_MAPS)
+    return modulateBase(i,m,baseMap.Sample(materialSampler,i.uv));
+#else
+    return modulateBase(i,m,baseMap.SampleLevel(materialSampler,i.uv,0));
+#endif
+}
+Surface surfaceProperties(Interpolants i,uint eye,Parameters m,float4 base) {
+#if defined(STUDIO_FILTERED_MAPS)
+    float3 orm=packedMap.Sample(materialSampler,i.uv).rgb;
+    float3 detail=normalMap.Sample(materialSampler,i.uv).rgb*2.-1.;
+#else
+    float3 orm=packedMap.SampleLevel(materialSampler,i.uv,0).rgb;
+    float3 detail=normalMap.SampleLevel(materialSampler,i.uv,0).rgb*2.-1.;
+#endif
+    Surface s;
+    s.position=i.world;
+    s.normal=tangentNormal(normalize(i.normal),i.tangent,detail,m.factors.z);
+    s.view=normalize(views[eye].position.xyz-i.world);
+    s.albedo=base.rgb;
+    s.coverage=base.a;
+    s.emission=m.emission.xyz;
+    s.occlusion=saturate(orm.r);
+    s.roughness=clamp(orm.g*m.factors.x,.095,.98);
+    s.metallic=saturate(orm.b*m.factors.y);
+    s.custom=m.custom;
+    s.objectId=i.ids.y;
+    return s;
+}
+Surface evaluateSurface(Interpolants i,uint eye) {
+    Parameters m=materials[i.ids.x];
+    return surfaceProperties(i,eye,m,sampleBase(i,m));
+}
+
+struct WithId {
+    float4 color:SV_Target0;
+    uint objectId:SV_Target1;
+};
+// Normals are signed world vectors. xy motion is current minus previous UV,
+// measured in normalized image coordinates with positive y pointing down.
+struct Guides {
+    float4 color:SV_Target0;
+    float4 normal:SV_Target1;
+    float4 material:SV_Target2;
+    float4 motion:SV_Target3;
+    uint objectId:SV_Target4;
+};
+float4 compose(Surface s,float3 radiance) {
+    return float4(radiance+s.emission,s.coverage);
+}
+WithId identify(Interpolants i,float4 color) {
+    WithId outData={color,i.ids.y};
+    return outData;
+}
+Guides guides(Interpolants i,Surface s,float4 color) {
+    float2 now=i.current.xy/max(i.current.w,1e-6);
+    float2 then=i.previous.xy/max(i.previous.w,1e-6);
+    bool history=i.previous.w>1e-6;
+    Guides g;
+    g.color=color;
+    g.normal=float4(s.normal,1.);
+    g.material=float4(s.roughness,s.metallic,s.occlusion,s.coverage);
+    g.motion=float4(history?.5*(now-then):float2(0.),0.,history?1.:0.);
+    g.objectId=s.objectId;
+    return g;
+}
+#endif

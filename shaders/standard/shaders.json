@@ -1,0 +1,13 @@
+{
+  "transformMesh": {"file":"Forward.slang","stage":"vertex","entry":"transformMesh"},
+  "depthCoverage": {"file":"Forward.slang","stage":"fragment","entry":"depthCoverage"},
+  "unlitColor": {"file":"Forward.slang","stage":"fragment","entry":"unlitColor"},
+  "unlitId": {"file":"Forward.slang","stage":"fragment","entry":"unlitId"},
+  "unlitGuides": {"file":"Forward.slang","stage":"fragment","entry":"unlitGuides"},
+  "litColor": {"file":"Forward.slang","stage":"fragment","entry":"litColor"},
+  "litId": {"file":"Forward.slang","stage":"fragment","entry":"litId"},
+  "litGuides": {"file":"Forward.slang","stage":"fragment","entry":"litGuides"},
+  "fullscreen": {"file":"Filter.slang","stage":"vertex","entry":"fullscreen"},
+  "outline": {"file":"Filter.slang","stage":"fragment","entry":"outline"},
+  "temporal": {"file":"Filter.slang","stage":"fragment","entry":"temporal"}
+}

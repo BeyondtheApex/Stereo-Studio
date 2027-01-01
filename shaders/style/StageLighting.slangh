@@ -1,0 +1,36 @@
+float4 finishStage(Surface i,uint kind,bool actor,float3 v,float3 n,float3 albedo,float rough,float metal,float skin,float occlusion,float handMask,float leftHandMask,float nailMask){
+    float3 l=normalize(world.key.xyz);
+    float nv=saturate(dot(n,v)),nl=dot(n,l);
+    float vis=shadows(i.p,n,l);
+    float3 radiance=world.keyRGB.xyz*(world.key.w*vis);
+    float3 f0=lerp(float3(.038),albedo,metal);
+    float3 diff=albedo*(1-metal);
+    float3 c=radiance*directResponse(n,v,l,nl,diff,f0,rough,skin);
+    float3 hemi=lerp(float3(.55,.397,.306),world.sky.xyz,n.y*.5+.5);
+    float floorOcc=.82+.18*smoothstep(.0,.14,i.p.y);
+    float3 ambient=diff*hemi*(world.keyRGB.w*.66*floorOcc);
+    ambient+=environmentResponse(n,v,nv,f0,rough);
+    float3 rim=normalize(float3(.56,.78,-.75));
+    float rimPower=saturate(dot(n,rim))*pow(1-nv,2);
+    float3 edgeTint=float3(1.0,.685,.42)*world.sky.w;
+    c+=edgeTint*(diff*(rimPower*.68+.105*saturate(dot(n,rim)))+.36*glossy(n,v,rim,f0,rough));
+    for(uint p=0;p<world.count.x;p++){
+        PointLamp light=world.lamps[p];
+        float3 source=light.position.xyz;
+        if(light.position.w<0){
+            // Draw IDs are dense GPU slots, shared by both eyes and by
+            // meshes attached to the body. A failed snapshot emits no light.
+            uint obj=(world.lightParents[p>>1]>>(16*(p&1)))&0xffffu;
+            if(obj==0||obj>=world.count.y+3||solved.Load(STUDIO_POSE_STATUS)!=0)continue;
+            uint address=obj==1?STUDIO_POSE_STRIDE:obj==2?0:STUDIO_POSE_EXTRA+(obj-3)*STUDIO_POSE_STRIDE;
+            source=qrot(asfloat(solved.Load4(address)),source)+asfloat(solved.Load3(address+STUDIO_POSE_XYZ));
+        }
+        float3 wi;
+        float3 power=localRadiance(source-i.p,light.energy,light.position.w,wi);
+        ambient+=(diff*saturate(dot(n,wi))+.32*glossy(n,v,wi,f0,rough))*power;
+    }
+    if(actor)c+=diff*skin*float3(.09,.042,.03)*(1-nv);
+    c=(c+ambient*occlusion)*lerp(.65,1.,occlusion);
+    c=customSurface(c,albedo,i.p,n,v,l,rough,metal,vis,occlusion,i.uv.xy,kind,actor,i.eye,world.film.w,world.info.w,i.localP,handMask,leftHandMask,nailMask);
+    return float4(clamp(c,0,100),1);
+}

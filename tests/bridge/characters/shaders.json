@@ -1,0 +1,5 @@
+{
+  "$include": ["../../../shaders/standard/mipped.json","../../../shaders/standard/character.json"],
+  "attach": {"file":"Attach.slang","stage":"compute","entry":"attach"},
+  "ceramic": {"file":"Ceramic.slang","stage":"fragment","entry":"ceramic"}
+}

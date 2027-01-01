@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.28)
+project(StudioGpuChecks LANGUAGES CXX C)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+find_package(Vulkan 1.4 REQUIRED)
+get_filename_component(src "../../src" ABSOLUTE)
+enable_testing()
+include("${src}/../tools/GpuGraph.cmake")
+include("${src}/../tools/Outputs.cmake")

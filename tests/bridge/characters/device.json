@@ -1,0 +1,4 @@
+{
+  "$include":["shaders.json"],
+  "deviceInputs":{"file":"DeviceInputs.slang","stage":"compute","entry":"deviceInputs"}
+}

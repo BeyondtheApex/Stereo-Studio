@@ -1,0 +1,66 @@
+// World units are kilometres for the atmosphere, metres in the moving
+// installation. The two frames have independent, unjittered previous poses.
+[[vk::binding(0)]] StructuredBuffer<float4> frame;
+static const float PI=3.14159265359;
+float sq(float x){return x*x;}
+float max3(float3 v){return max(v.x,max(v.y,v.z));}
+float lum(float3 c){return dot(c,float3(.2126,.7152,.0722));}
+float3 unit(float3 v){return v*rsqrt(max(1.e-16,dot(v,v)));}
+float wrap(float x){return frac(x+.5)-.5;}
+float2 rotate2(float2 v,float a){float s,c;sincos(a,s,c);return float2(v.x*c-v.y*s,v.x*s+v.y*c);}
+float ramp(float a,float b,float x){float k=saturate((x-a)/(b-a));return k*k*(3.-2.*k);}
+float hash1(float v){float3 p=frac(v*float3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return frac((p.x+p.y)*p.z);}
+float hash2(float2 v){
+    float3 p=frac(float3(v.xyx)*float3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);
+    return frac((p.x+p.y)*p.z);
+}
+float interleaved(float2 pixel){return frac(52.982*frac(dot(pixel,float2(.06711056,.00583715))));}
+bool disabled(uint bit){return (uint(frame[23].x)&bit)!=0;}
+float timeNow(){return frame[2].x;}
+float eyeOffset(uint eye){return (float(eye)-.5)*frame[1].w;}
+float3 cameraPosition(uint eye){return frame[4].xyz+frame[5].xyz*(eyeOffset(eye)*.001);}
+float3 deckEye(uint eye){return frame[8].xyz+frame[9].xyz*eyeOffset(eye);}
+float3 ray(float2 uv,uint basis=5){
+    float2 v=(uv*2-1)*frame[1].xy;
+    return frame[basis+2].xyz+frame[basis].xyz*v.x-frame[basis+1].xyz*v.y;
+}
+float3 cameraSpace(float3 p,uint basis){
+    return float3(dot(p,frame[basis].xyz),-dot(p,frame[basis+1].xyz),dot(p,frame[basis+2].xyz));
+}
+float2 projectOld(float3 p,uint basis){
+    float3 local=cameraSpace(p,basis);
+    return .5+.5*local.xy/(max(local.z,.0001)*float2(frame[12].w,frame[13].w));
+}
+float2 encodeNormal(float3 n){
+    n/=max(.00001,dot(abs(n),float3(1)));
+    return n.z>=0?n.xy:(1-abs(n.yx))*select(n.xy<0,-1.,1.);
+}
+float3 decodeNormal(float2 e){
+    float3 n=float3(e,1.-abs(e.x)-abs(e.y));
+    n.xy+=select(n.xy>=0,-1.,1.)*saturate(-n.z);
+    return unit(n);
+}
+float radius(){return frame[22].x+frame[22].y;}
+float3 centreOffset(float3 p){return p+float3(0,radius(),0);}
+// Rationalized difference of radii. Crucial in the last few metres.
+float heightOf(float3 p){
+    float q=dot(p,p)+2.*radius()*p.y;
+    return q/(sqrt(max(0.,sq(radius())+q))+radius());
+}
+// Sphere interval with the near root evaluated as c/far for rays starting
+// above a layer. h0 comes from the double precision flight state.
+float2 shell(float b,float h0,float height){
+    float c=(h0-height)*(2.*radius()+h0+height);
+    float d=b*b-c;
+    if(d<0.)return float2(1,-1);
+    float q=-b-(b>=0.?1.:-1.)*sqrt(d);
+    float other=abs(q)>1.e-8?c/q:-b;
+    return float2(min(q,other),max(q,other));
+}
+float3 solar(){return frame[20].xyz;}
+float3 skyKey(){return frame[26].xyz;}
+float burst(){return disabled(8)?0.:frame[20].w;}
+// A sheet flash tens of kilometres away must not light the landing deck,
+// raindrops or glass at the viewer.
+float flash(){return frame[30].w>=2.?burst():0.;}
+float precipitation(){return disabled(16)?0.:frame[21].w;}

@@ -1,0 +1,7 @@
+{
+  "classifyBounds": {"file":"Bounds.slang","stage":"compute","entry":"classifyBounds"},
+  "localVisibility": {"file":"Local.slang","stage":"compute","entry":"localVisibility"},
+  "visibleCommand": {"file":"Commands.slang","stage":"compute","entry":"visibleCommand","updates":["blocks"]},
+  "scatterVisibility": {"file":"Scatter.slang","stage":"compute","entry":"scatterVisibility"},
+  "transformVisible": {"file":"Vertex.slang","stage":"vertex","entry":"transformVisible"}
+}

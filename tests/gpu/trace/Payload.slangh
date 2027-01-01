@@ -1,0 +1,3 @@
+struct SurfaceHit {
+    uint4 result;
+};

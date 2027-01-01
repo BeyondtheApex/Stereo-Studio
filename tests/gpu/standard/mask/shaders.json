@@ -1,0 +1,8 @@
+{
+  "$include": ["../../../../shaders/standard/shaders.json"],
+  "inlinePick": {"file":"Mask.slang","stage":"compute","entry":"inlinePick","queries":true},
+  "pickSurface": {"file":"Mask.slang","stage":"raygeneration","entry":"pickSurface"},
+  "maskSurface": {"file":"Mask.slang","stage":"anyhit","entry":"maskSurface"},
+  "found": {"file":"Mask.slang","stage":"closesthit","entry":"found"},
+  "absent": {"file":"Mask.slang","stage":"miss","entry":"absent"}
+}

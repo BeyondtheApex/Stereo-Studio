@@ -1,0 +1,66 @@
+#include "../Lighting.slangh"
+
+#if defined(STUDIO_RUNTIME_TABLE)
+[[vk::binding(13,0)]] Texture2D<float4> baseTable[];
+struct PageBounds { uint active; };
+[[vk::push_constant]] ConstantBuffer<PageBounds> bounds;
+
+Parameters checkedRow(uint index) {
+    if(index>=bounds.active) discard;
+    return materials[index];
+}
+#define MATERIAL_ROW(index) checkedRow(index)
+#else
+[[vk::binding(13,0)]] Texture2D<float4> baseTable[pageSize];
+#define MATERIAL_ROW(index) materials[index]
+#endif
+
+float4 readBase(Interpolants i,Parameters m) {
+#if defined(STUDIO_RUNTIME_TABLE)
+    uint index=NonUniformResourceIndex(i.ids.x);
+#else
+    uint index=NonUniformResourceIndex(i.ids.x%pageSize);
+#endif
+    float4 texel=baseTable[index].SampleLevel(materialSampler,i.uv,0);
+    return modulateBase(i,m,texel);
+}
+Surface readSurface(Interpolants i,uint eye) {
+    Parameters m=MATERIAL_ROW(i.ids.x);
+    return surfaceProperties(i,eye,m,readBase(i,m));
+}
+float4 readUnlit(Interpolants i) {
+    Parameters m=MATERIAL_ROW(i.ids.x);
+    float4 value=readBase(i,m);
+    return float4(value.rgb+m.emission.rgb,value.a);
+}
+[shader("fragment")]
+void tableDepth(Interpolants i) {
+    readBase(i,MATERIAL_ROW(i.ids.x));
+}
+[shader("fragment")]
+float4 tableColor(Interpolants i):SV_Target0 {
+    return readUnlit(i);
+}
+[shader("fragment")]
+WithId tableId(Interpolants i) {
+    return identify(i,readUnlit(i));
+}
+[shader("fragment")]
+Guides tableGuides(Interpolants i,uint eye:SV_ViewID) {
+    Surface s=readSurface(i,eye);
+    return guides(i,s,compose(s,s.albedo));
+}
+[shader("fragment")]
+float4 tableLitColor(Interpolants i,uint eye:SV_ViewID):SV_Target0 {
+    return illuminate(readSurface(i,eye),MetallicRoughness());
+}
+[shader("fragment")]
+WithId tableLitId(Interpolants i,uint eye:SV_ViewID) {
+    return identify(i,illuminate(readSurface(i,eye),MetallicRoughness()));
+}
+[shader("fragment")]
+Guides tableLitGuides(Interpolants i,uint eye:SV_ViewID) {
+    Surface s=readSurface(i,eye);
+    return guides(i,s,illuminate(s,MetallicRoughness()));
+}
+#undef MATERIAL_ROW

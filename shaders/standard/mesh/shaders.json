@@ -1,0 +1,4 @@
+{
+  "$include": ["../visibility/shaders.json"],
+  "meshCommand": {"file":"Visible.slang","stage":"compute","entry":"meshCommand"}
+}

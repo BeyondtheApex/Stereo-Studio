@@ -1,0 +1,43 @@
+#ifndef STUDIO_STANDARD_BRDF
+#define STUDIO_STANDARD_BRDF
+
+// Scene-linear functions. Parameters are supplied by the caller. No descriptor
+// layout, object category, renderer state or animation model is assumed.
+float3 tangentNormal(float3 n,float4 tangent,float3 detail,float strength) {
+    float3 t=normalize(tangent.xyz-n*dot(tangent.xyz,n));
+    float3 b=cross(n,t)*tangent.w;
+    return normalize(n*detail.z+(t*detail.x+b*detail.y)*strength);
+}
+float3 fresnel(float3 f,float v){
+    float i=1-saturate(v);return f+(1-f)*(i*i*i*i*i);
+}
+float3 glossy(float3 n,float3 v,float3 l,float3 f0,float r){
+    float3 h=normalize(v+l);
+    float nv=max(.0001,dot(n,v)),nl=saturate(dot(n,l)),nh=saturate(dot(n,h));
+    float a=r*r;float aa=a*a;
+    float d=nh*nh*(aa-1)+1;
+    float ggx=aa/(3.141593*d*d);
+    float vis=.5/max(1e-4, nl*sqrt(nv*nv*(1-aa)+aa)+nv*sqrt(nl*nl*(1-aa)+aa));
+    return fresnel(f0,dot(v,h))*min(ggx*vis,60.0)*nl;
+}
+float3 environment(float3 r,float rough){
+    float3 c=lerp(float3(.32,.225,.16),float3(.56,.68,.74),smoothstep(-.32,.7,r.y));
+    float b=.02+rough*.44;
+    float side=1-smoothstep(.20-b,.20+b,abs(r.x+.82));
+    float panel=1-smoothstep(.33-b,.33+b,abs(r.y-.22));
+    float rim=1-smoothstep(.12-b,.12+b,abs(r.x-.80));
+    return c*.46+(side*panel*float3(1.7,1.9,2.05)+rim*float3(1.41,.82,.53))*(1-rough);
+}
+float3 directResponse(float3 n,float3 v,float3 l,float nl,float3 diff,float3 f0,float rough,float skin) {
+    float3 wrap=lerp(float3(saturate(nl)),saturate((nl+float3(.36,.19,.1))/float3(1.36,1.19,1.1)),skin);
+    return wrap*diff*.305+glossy(n,v,l,f0,rough);
+}
+float3 environmentResponse(float3 n,float3 v,float nv,float3 f0,float rough) {
+    return environment(reflect(-v,n),rough)*fresnel(f0,max(.18,nv))*(1-.65*rough);
+}
+float3 localRadiance(float3 delta,float4 energy,float radius,out float3 wi) {
+    float d2=max(.000001,dot(delta,delta));
+    wi=delta*rsqrt(d2);
+    return energy.rgb*(energy.w/(d2+radius*radius));
+}
+#endif

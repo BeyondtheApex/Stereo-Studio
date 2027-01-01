@@ -1,0 +1,10 @@
+{
+  "$include":["../../shaders/standard/output/shaders.json"],
+  "panel":{"file":"Live.slang","stage":"vertex","entry":"panel"},
+  "paint":{"file":"Live.slang","stage":"fragment","entry":"paint"},
+  "panelObject":{"file":"Live.slang","stage":"vertex","entry":"panelObject"},
+  "panelImage":{"file":"Live.slang","stage":"fragment","entry":"panelImage"},
+  "fullscreen":{"file":"Live.slang","stage":"vertex","entry":"fullscreen"},
+  "black":{"file":"Live.slang","stage":"fragment","entry":"black"},
+  "expose":{"file":"Live.slang","stage":"fragment","entry":"expose"}
+}

@@ -1,0 +1,5 @@
+{
+  "surfaceProof": {"file":"Surfaces.slang","stage":"compute","entry":"surfaceProof"},
+  "reactionProof": {"file":"Surfaces.slang","stage":"compute","entry":"reactionProof"},
+  "liquidProof": {"file":"Surfaces.slang","stage":"compute","entry":"liquidProof"}
+}

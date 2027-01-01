@@ -1,0 +1,11 @@
+{
+  "$include": ["../bistro/shaders.json"],
+  "projectSurface": {"file": "Surfaces.slang", "entry": "projectSurface", "stage": "vertex"},
+  "projectGlaze": {"file": "Surfaces.slang", "entry": "projectGlaze", "stage": "vertex"},
+  "tagSurface": {"file": "Surfaces.slang", "entry": "tagSurface", "stage": "fragment", "indexed": true},
+  "tagGlaze": {"file": "Surfaces.slang", "entry": "tagGlaze", "stage": "fragment"},
+  "paintLight": {"file": "Paint.slang", "entry": "paintLight", "stage": "compute"},
+  "collectLight": {"file": "Diffusion.slang", "entry": "collectLight", "stage": "compute"},
+  "diffuseLight": {"file": "Diffusion.slang", "entry": "diffuseLight", "stage": "compute"},
+  "finishPaint": {"file": "Paper.slang", "entry": "finishPaint", "stage": "compute"}
+}

@@ -1,0 +1,5 @@
+{
+  "accumulate": {"file":"Progressive.slang","entry":"accumulate","stage":"compute"},
+  "denoise": {"file":"Progressive.slang","entry":"denoise","stage":"compute"},
+  "compose": {"file":"Progressive.slang","entry":"compose","stage":"fragment"}
+}

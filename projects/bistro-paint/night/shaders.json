@@ -1,0 +1,7 @@
+{
+  "$include": ["../shaders.json"],
+  "setMoon": {"file": "Frame.slang", "entry": "setMoon", "stage": "compute"},
+  "bakeBlockers": {"file": "Blockers.slang", "entry": "bakeBlockers", "stage": "compute"},
+  "nightGlow": {"file": "Glow.slang", "entry": "nightGlow", "stage": "compute"},
+  "nightPaint": {"file": "Night.slang", "entry": "paintLight", "stage": "compute"}
+}

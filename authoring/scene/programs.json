@@ -1,0 +1,12 @@
+{
+    "studio:authoring/scene/lens.slang": [
+        "spreadMist",
+        "estimatePupil",
+        "blurCircle",
+        "gatherHaze",
+        "resolveLens"
+    ],
+    "studio:authoring/scene/optics.slang": [
+        "pointSpreadRGB"
+    ]
+}

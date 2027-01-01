@@ -1,0 +1,62 @@
+#ifndef STUDIO_STANDARD_RECORDS
+#define STUDIO_STANDARD_RECORDS
+
+// Public, world-space vertex stream. A producer may supply the same stream for
+// both snapshots when only the object transform changed. No skeleton required.
+struct GeometryVertex {
+    float4 position;
+    float4 normal;
+    float4 tangent; // .w is tangent-space handedness
+    float4 uv;
+};
+struct Affine {
+    float4 x,y,z;
+    float3 transform(float3 p,float w) {
+        float4 q=float4(p,w);
+        return float3(dot(x,q),dot(y,q),dot(z,q));
+    }
+    float3 normal(float3 n) {
+        float3 a=cross(y.xyz,z.xyz),b=cross(z.xyz,x.xyz),c=cross(x.xyz,y.xyz);
+        return normalize(float3(dot(a,n),dot(b,n),dot(c,n)))*orientation();
+    }
+    float orientation() { return sign(dot(x.xyz,cross(y.xyz,z.xyz))); }
+};
+struct Projection {
+    float4 x,y,z,w;
+    float4 project(float3 p) {
+        float4 v=float4(p,1.);
+        return float4(dot(x,v),dot(y,v),dot(z,v),dot(w,v));
+    }
+};
+struct Camera {
+    Projection current,previous;
+    float4 position;
+};
+struct Instance {
+    Affine current,previous;
+    float4 tint;
+    uint4 ids; // material record, object id, user flags and user payload
+};
+
+// Linear base factors and emission. Only the base map may be sRGB encoded.
+// The normal and packed occlusion/roughness/metallic textures are data.
+struct Parameters {
+    float4 base;
+    float4 factors; // roughness, metallic, normal scale, alpha cutoff
+    float4 emission; // RGB radiance, base texture sRGB flag
+    float4 custom;
+};
+
+struct FrameLight {
+    float4 sun;      // surface to light, depth comparison bias
+    float4 radiance; // RGB and intensity
+    float4 ambient;  // diffuse RGB and environment reflection scale
+    uint4 flags;     // local count, shadow enabled
+    Projection shadow;
+};
+struct PointLight {
+    float4 position; // xyz, radius
+    float4 energy;   // RGB, intensity
+};
+
+#endif

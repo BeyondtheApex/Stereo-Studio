@@ -1,0 +1,36 @@
+groupshared uint prefix[128];
+groupshared uint errors;
+
+uint2 scanBlocks(uint lane,uint count,uint capacity) {
+    // One contiguous run per lane, preserving source order across all blocks.
+    uint span=(count+127)/128;
+    uint first=span*lane;
+    uint end=min(first+span,count);
+    uint local=0,flags=0;
+    for(uint i=first;i<end;++i) {
+        local+=blocks[i].z;
+        flags|=blocks[i].w;
+    }
+    if(lane==0)errors=0;
+    prefix[lane]=local;
+    GroupMemoryBarrierWithGroupSync();
+    uint old;
+    if(flags!=0)InterlockedOr(errors,flags,old);
+
+    for(uint step=1;step<128;step*=2) {
+        uint add=lane>=step ? prefix[lane-step] : 0;
+        GroupMemoryBarrierWithGroupSync();
+        prefix[lane]+=add;
+        GroupMemoryBarrierWithGroupSync();
+    }
+    uint base=prefix[lane]-local;
+    for(uint i=first;i<end;++i) {
+        uint4 block=blocks[i];
+        block.w=base;
+        blocks[i]=block;
+        base+=block.z;
+    }
+    uint total=prefix[127];
+    uint rejected=errors | (total>capacity ? 1u : 0u);
+    return uint2(rejected==0 ? total : 0,rejected);
+}

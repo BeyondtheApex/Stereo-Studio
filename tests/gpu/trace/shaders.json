@@ -1,0 +1,11 @@
+{
+  "launch": {"file":"Launch.slang","stage":"raygeneration","entry":"launch"},
+  "missRay": {"file":"Miss.slang","stage":"miss","entry":"missRay"},
+  "hitRay": {"file":"Hit.slang","stage":"closesthit","entry":"hitRay"},
+  "inspect": {"file":"../compute/Hierarchy.slang","stage":"compute","entry":"inspectHierarchy","queries":true},
+  "inspectPixel": {"file":"Queries.slang","stage":"fragment","entry":"inspectPixel","queries":true},
+  "inspectDistance": {"file":"Queries.slang","stage":"fragment","entry":"inspectDistance","queries":true},
+  "issueRays": {"file":"Queries.slang","stage":"compute","entry":"issueRays"},
+  "deform": {"file":"Queries.slang","stage":"compute","entry":"deform"},
+  "screen": {"file":"../renderer/Shapes.slang","stage":"vertex","entry":"screen"}
+}

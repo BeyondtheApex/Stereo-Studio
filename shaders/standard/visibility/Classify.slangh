@@ -1,0 +1,47 @@
+#include "../Records.slangh"
+
+// Shape 0 is a sphere and shape 1 is a box. Both are in object space.
+// Local plane support handles rotations, reflections and nonuniform scale.
+struct Bound {
+    float4 center; // xyz, shape
+    float4 size;   // half extent xyz, sphere radius
+};
+
+float4 plane(Projection camera,uint j) {
+    // Clip convention is -w <= x,y <= w, 0 <= z <= w.
+    switch(j) {
+    case 0:return camera.w+camera.x;
+    case 1:return camera.w-camera.x;
+    case 2:return camera.w+camera.y;
+    case 3:return camera.w-camera.y;
+    case 4:return camera.z;
+    default:return camera.w-camera.z;
+    }
+}
+
+uint classify(Bound bound,Affine object,StructuredBuffer<Camera> views,uint viewCount,out uint flags) {
+    flags=0;
+    uint mask=0;
+    bool sphere=bound.center.w==0.;
+    if((!sphere&&bound.center.w!=1.)||!all(isfinite(bound.center))||
+       !all(isfinite(bound.size))||any(bound.size<0.))flags|=2u;
+    float3 center=object.transform(bound.center.xyz,1.);
+    if(!all(isfinite(center)))flags|=2u;
+    for(uint eye=0;eye<viewCount;++eye) {
+        Projection camera=views[eye].current;
+        bool inside=true;
+        [unroll] for(uint j=0;j<6;++j) {
+            float4 p=plane(camera,j);
+            // An infinite far plane is constant positive and imposes
+            // no distance constraint. A zero plane is invalid.
+            if(!all(isfinite(p))||(all(p.xyz==0.)&&p.w<=0.))flags|=4u;
+            float3 local=p.x*object.x.xyz+p.y*object.y.xyz+p.z*object.z.xyz;
+            float support=sphere?length(local)*bound.size.w:dot(abs(local),bound.size.xyz);
+            float d=dot(p,float4(center,1.));
+            if(!isfinite(d)||!isfinite(support))flags|=2u;
+            if(d < -support)inside=false;
+        }
+        if(inside)mask|=1u<<eye;
+    }
+    return flags==0?mask:0;
+}

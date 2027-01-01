@@ -1,0 +1,3 @@
+{
+  "$include": ["shaders.json","../../../shaders/standard/indexed/shaders.json"]
+}

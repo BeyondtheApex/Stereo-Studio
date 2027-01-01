@@ -1,0 +1,11 @@
+#ifndef STUDIO_SOLVER_POSITION
+#define STUDIO_SOLVER_POSITION
+#include "../../shaders/poseLayout.slangh"
+
+// Per-row publication addressing uses the producer's checked subrange.
+// Transform positions follow XYZW. Pad and fluid rows begin with XYZ.
+bool solverPositionLayout(uint stride){return stride==STUDIO_POSE_STRIDE||stride==16u;}
+float3 solverPosition(ByteAddressBuffer source,uint address,uint stride){
+    return asfloat(source.Load3(address+(stride==STUDIO_POSE_STRIDE?STUDIO_POSE_XYZ:0u)));
+}
+#endif

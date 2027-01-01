@@ -1,0 +1,4 @@
+#ifndef STUDIO_STYLE_DEPTH
+#define STUDIO_STYLE_DEPTH
+DepthImage styleDepth(uint eye) { return DepthImage(zBuffer,world.info.xy,eye); }
+#endif

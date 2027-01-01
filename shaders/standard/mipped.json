@@ -1,0 +1,10 @@
+{
+  "$include": ["shaders.json"],
+  "mipCoverage": {"file":"Mipped.slang","stage":"fragment","entry":"depthCoverage"},
+  "mipUnlitColor": {"file":"Mipped.slang","stage":"fragment","entry":"unlitColor"},
+  "mipUnlitId": {"file":"Mipped.slang","stage":"fragment","entry":"unlitId"},
+  "mipUnlitGuides": {"file":"Mipped.slang","stage":"fragment","entry":"unlitGuides"},
+  "mipLitColor": {"file":"Mipped.slang","stage":"fragment","entry":"litColor"},
+  "mipLitId": {"file":"Mipped.slang","stage":"fragment","entry":"litId"},
+  "mipLitGuides": {"file":"Mipped.slang","stage":"fragment","entry":"litGuides"}
+}

@@ -1,0 +1,135 @@
+#ifndef STUDIO_STYLE_INPUTS
+#define STUDIO_STYLE_INPUTS
+#include "Math.slangh"
+
+// Standard library hooks. No global resources or implicit view selection.
+// The host binds these values at the surface, display or fullscreen stage.
+// Value parameters can also refer to animation slots. A slot keeps the
+// fetch at the use site, e.g. a colour shared by several material branches.
+float4 styleValue(uint slot);
+struct Slot1 { uint slot; property float  value { get { return styleValue(slot).x;   } } };
+struct Slot2 { uint slot; property float2 value { get { return styleValue(slot).xy;  } } };
+struct Slot3 { uint slot; property float3 value { get { return styleValue(slot).xyz; } } };
+struct Slot4 { uint slot; property float4 value { get { return styleValue(slot);     } } };
+
+struct SurfacePoint {
+    float3 color, albedo, position, normal, view, light;
+    float roughness, metallic, visibility, occlusion;
+    float2 uv;
+    uint eye;
+    float time, strength;
+    float3 localPosition;
+};
+struct FinishPoint {
+    float3 color;
+    float2 uv;
+    uint eye;
+    float time;
+    uint style;
+    float strength;
+    float2 size;
+};
+// The fullscreen adapter implements these accessors. Keep the original
+// observation and pixel dimensions at the point of use, including odd extents.
+float2 outputSize();
+float2 viewSize();
+float4x4 filterProjection(uint eye);
+float linearDepth(float z);
+
+struct RasterPoint {
+    float2 uv, pixel;
+    property float2 size { get { return outputSize(); } }
+    property float2 fullSize { get { return viewSize(); } }
+    uint eye;
+    float time;
+};
+
+// Optional attributes supplied only to styles requesting them.
+struct ObjectTags {
+    uint kind;
+    bool actor;
+    float handMask, leftHandMask, nailMask;
+};
+struct Subject {
+    float3 center;
+    float radius;
+};
+struct Subjects { Subject prop, hand; };
+struct SurfaceCoverage { float weight; };
+struct StyleLighting {
+    float4 keyRGB;
+    float power;
+    float roughnessScale;
+};
+struct LensView {
+    float4x4 projection(uint eye) { return filterProjection(eye); }
+    float3 eyePosition;
+    float focus;
+    float farPlane;
+};
+
+struct LinearImage {
+    Texture2DArray<float4> image;
+    SamplerState clampSampler;
+    float2 size;
+    uint eye;
+    float3 sample(float2 uv) { return image.SampleLevel(clampSampler, float3(uv,eye), 0).rgb; }
+    float3 load(float2 p) { return image.Load(int4(int2(clamp(p,0.,size-1.)),eye,0)).rgb; }
+};
+struct FieldImage {
+    Texture2DArray<float4> image;
+    SamplerState clampSampler;
+    float2 size;
+    uint eye;
+    float4 sample(float2 uv) { return image.SampleLevel(clampSampler, float3(uv,eye), 0); }
+    float4 load(float2 p) { return image.Load(int4(int2(clamp(p,0.,size-1.)),eye,0)); }
+};
+struct MaskImage {
+    Texture2DArray<float4> image;
+    SamplerState clampSampler;
+    float2 size;
+    uint eye;
+    float sample(float2 uv) { return image.SampleLevel(clampSampler, float3(uv,eye), 0).r; }
+    float load(float2 p) { return image.Load(int4(int2(clamp(p,0.,size-1.)),eye,0)).r; }
+};
+struct DepthImage {
+    Texture2DArray<float> image;
+    float2 size;
+    uint eye;
+    float load(int2 p) {
+        float z=image.Load(int4(clamp(p,0,int2(size)-1),eye,0));
+        return linearDepth(z);
+    }
+    float sample(float2 uv) { return load(int2(uv*size)); }
+    float outline(int2 p,float z) {
+        float a=load(p+int2(1,0)), b=load(p+int2(0,1));
+        return smoothstep(.013,.085,max(abs(z-a),abs(z-b))/max(z,.15));
+    }
+};
+struct SurfaceDepth {
+    DepthImage depth;
+    float4x4 inverseVP;
+    float3 eyePosition;
+    float3 positionAt(float2 uv) {
+        // Match the same full-resolution texel as the depth sample.
+        int2 p=int2(clamp(uv*depth.size,0.,depth.size-1.));
+        float z=depth.image.Load(int4(p,depth.eye,0));
+        float4 q=mul(inverseVP,float4((float2(p)+.5)*2./depth.size-1.,z,1.));
+        return q.xyz/max(q.w,1e-7);
+    }
+    float3 normalAt(float2 uv) {
+        float2 step=1./depth.size;
+        uv=(float2(int2(clamp(uv*depth.size,0.,depth.size-1.)))+.5)*step;
+        float3 p=positionAt(uv);
+        float3 a=p-positionAt(uv-float2(step.x,0));
+        float3 b=positionAt(uv+float2(step.x,0))-p;
+        float3 c=p-positionAt(uv-float2(0,step.y));
+        float3 d=positionAt(uv+float2(0,step.y))-p;
+        float3 dx=dot(a,a)<dot(b,b)?a:b;
+        float3 dy=dot(c,c)<dot(d,d)?c:d;
+        float3 n=cross(dy,dx);
+        float3 v=eyePosition-p;
+        return dot(n,n)>1e-28?normalize(n)*(dot(n,v)<0?-1.:1.):normalize(v);
+    }
+};
+#endif

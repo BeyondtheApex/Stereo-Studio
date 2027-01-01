@@ -1,0 +1,8 @@
+#ifndef STUDIO_VERTEX_RECORD
+// Keep record names and field order stable across the existing validation
+// fixtures. The app may bind the same layouts to different descriptor slots.
+#define STUDIO_VERTEX_RECORD(slot) \
+    struct StudioRecord##slot { float4 position; float4 normal; float4 tangent; float4 uv; };
+#define STUDIO_MATRIX_RECORD(slot) \
+    struct StudioRecord##slot { float4 c0; float4 c1; float4 c2; float4 c3; };
+#endif

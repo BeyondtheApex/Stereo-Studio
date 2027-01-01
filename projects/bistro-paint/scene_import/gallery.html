@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六分街 · Bistro Paint</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f1ca86;--text:#ecf0f5;--sub:#abb7c3;--line:#35404f}
+body{margin:0;background:#141a23;color:var(--text);font:14px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100dvh;min-height:460px}
+header,nav,footer,.group{display:flex;align-items:center;gap:8px}
+header,footer{flex-wrap:wrap;justify-content:space-between;padding:12px 20px}
+h1{font-size:22px;line-height:1.25;margin:0;letter-spacing:1px;font-weight:650}
+h1 span{font:italic 18px Georgia,serif;color:var(--gold);letter-spacing:0;padding-left:10px}
+button,a{font:inherit;cursor:pointer;text-decoration:none;color:inherit}
+button{border:1px solid var(--line);border-radius:6px;background:#1f2a37;min-height:34px;padding:6px 15px}
+button:hover{background:#354456}button[aria-pressed=true]{background:var(--gold);color:#161c24;border-color:transparent;font-weight:650}
+a{color:var(--gold);white-space:nowrap}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main{display:grid;flex:auto;min-height:180px;background:#090e16;position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none}
+.pane{grid-area:1 / 1;position:relative;min-width:0;overflow:hidden}
+.pane img{position:absolute;display:block;pointer-events:none}
+main[data-mode=day] #night,main[data-mode=night] #day{visibility:hidden}
+main[data-mode=side]{grid-template-columns:1fr 1fr;gap:2px}
+main[data-mode=side] #night{grid-column:2}
+main[data-mode=wipe] #night{clip-path:inset(0 0 0 var(--divide))}
+main[data-mode=wipe]{cursor:ew-resize}
+main[data-mode].zoom{cursor:grab}main[data-mode].zoom:active{cursor:grabbing}
+main:not([data-mode=wipe]) #handle,main.busy>*:not(output){visibility:hidden}
+#handle{position:absolute;width:36px;top:0;left:var(--divide);transform:translateX(-50%);background:linear-gradient(to right,transparent 17px,#fff 17px 19px,transparent 19px);cursor:ew-resize;display:grid;place-items:center}
+#handle b{border:1px solid #fff;border-radius:50%;background:#101724;color:white;display:grid;place-items:center;font-size:18px;width:33px;height:33px}
+output{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub)}output:empty{display:none}
+nav{gap:8px;overflow-x:auto;flex-shrink:0;padding:10px 16px 3px;scrollbar-width:thin}
+nav button{position:relative;overflow:hidden;flex:1 0 112px;height:77px;border:2px solid transparent;padding:0}
+nav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
+nav span{background:linear-gradient(transparent,#07101fe5);position:absolute;inset:auto 0 0;padding:18px 3px 4px;color:#fff;white-space:nowrap;font-size:13px}
+nav button[aria-pressed=true]{border-color:var(--gold)}
+nav button:hover img,nav button[aria-pressed=true] img{filter:none}
+footer{font-size:12px;color:var(--sub);padding-block:9px 12px}
+footer .group{gap:16px;flex-wrap:wrap}
+#scale,#full{padding-inline:11px}
+@media(max-width:850px){header,footer{padding:9px 11px}button{padding:4px 9px;font-size:13px}nav{padding:8px 8px 1px}h1{font-size:18px}h1 span,.help{display:none}.group{gap:5px}nav button{height:60px;flex-basis:98px}}
+@media(max-width:570px){header .tools{width:100%;justify-content:space-between}nav button{height:54px}footer .group{gap:9px}}
+</style>
+<header>
+ <h1>六分街<span>Bistro Paint</span></h1>
+ <div class="group" id="period"><button value="day" title="A">白天</button><button value="night" title="B">夜景</button><button value="wipe" title="W">滑动</button><button value="side" title="S">并排</button></div>
+ <div class="group tools">__PAIR_LINK__<button id="scale">100%</button><button id="full">全屏</button><a id="original" target="_blank" rel="noopener">查看原图 ↗</a></div>
+</header>
+<main class="busy">
+ <div id="day" class="pane"></div><div id="night" class="pane"></div>
+ <div id="handle" role="slider" aria-label="昼夜分界" aria-valuemin="0" aria-valuemax="100" tabindex="0"><b>↔</b></div>
+ <output aria-live="polite"></output>
+</main>
+<nav id="cameras" aria-label="机位"></nav>
+<footer>
+ <div id="info"></div>
+ <div class="help">方向键切换机位 · A / B 切换昼夜 · 滚轮缩放 · 拖动平移</div>
+ <div class="group">__DETAILS__ __MOVIES__</div>
+</footer>
+<script>
+const files=__DATA__, ids=Object.keys(files), $=s=>document.getElementById(s), revision=__REVISION__;
+let [srcWidth,srcHeight]=__EXTENT__;
+const edges=revision==='edge-night'||revision==='edge-day', daytime=revision==='edge-day';
+if(srcWidth===1280){
+ document.title='六分街 · 咖啡店内外';
+ document.querySelector('h1').innerHTML='咖啡店<span>六分街</span>';
+}
+const panels=[$('day'),$('night')], stage=document.querySelector('main'), statusLine=document.querySelector('output'), slider=$('handle');
+const modes=['day','night','wipe','side'];
+const [view,start]=location.hash.slice(1).split('/');
+let selected=Object.hasOwn(files,view)?view:(edges?ids[0]:revision?'coffee':ids[0]), mode=modes.includes(start)?start:(revision?'wipe':'night');
+const titles=revision?['修正前','修正后']:['白天','夜景'];
+if(revision){
+ document.title='六分街夜景 · 新旧对比';
+ document.querySelector('h1').innerHTML='六分街<span>夜景对比</span>';
+ $('period').children[0].textContent=titles[0];
+ $('period').children[1].textContent=titles[1];
+ document.querySelector('footer .help').textContent='方向键切换机位 · A / B 查看修正前后 · 拖动分界线对比';
+ slider.setAttribute('aria-label','修正前后分界');
+}
+if(edges){
+ document.title='六分街 · 暗部边缘对比';
+ document.querySelector('h1').innerHTML='暗部边缘<span>'+(daytime?'白天':'夜景')+'</span>';
+}
+let request=0,zoom=0,x=.5,y=.5,split=.5,drag=null;
+const clamp=(a,l,h)=>Math.max(l,Math.min(h,a));
+function measure(){
+ const w=panels[0].clientWidth,h=panels[0].clientHeight,fit=Math.min(w/srcWidth,h/srcHeight),z=zoom||fit;
+ return {w,h,fit,z,iw:srcWidth*z,ih:srcHeight*z};
+}
+function draw(){
+ stage.dataset.mode=mode;
+ const {w,h,fit,z,iw,ih}=measure();
+ if(!w||!h)return;
+ x=iw>w?clamp(x,w/(2*iw),1-w/(2*iw)):.5;
+ y=ih>h?clamp(y,h/(2*ih),1-h/(2*ih)):.5;
+ for (const pane of panels)if(pane.firstChild) Object.assign(pane.firstChild.style,{
+  width:iw+'px',height:ih+'px',top:(h/2-y*ih)+'px',left:(w/2-x*iw)+'px'});
+ stage.style.setProperty('--divide',(w/2+(split-.5)*Math.min(iw,w))+'px');
+ stage.classList.toggle('zoom',z>fit);
+ slider.style.top=Math.max(0,(h-ih)/2)+'px';
+ slider.style.height=Math.min(h,ih)+'px';
+ slider.setAttribute('aria-valuenow',Math.round(split*100));
+ $('info').textContent=files[selected].label+' · '+srcWidth+' × '+srcHeight+' · '+Math.round(z*100)+'%';
+ $('scale').textContent=zoom?'适应窗口':'100%';
+}
+function switchMode(next){
+ mode=next;
+ for(const b of $('period').children)b.setAttribute('aria-pressed',b.value===mode);
+ const primary=mode==='day'?'day':'night';
+ for(const b of $('cameras').children)b.firstChild.src=files[b.value][primary+'Small'];
+ $('original').href=files[selected][primary];
+ $('original').textContent=mode==='wipe'||mode==='side'?titles[1]+'原图 ↗':'查看原图 ↗';
+ if($('compare'))$('compare').href=edges?
+  (daytime?'edges.html#':'edges-day.html#')+selected+'/'+mode:
+  (revision?'index.html#':'lighting.html#')+selected+(revision?'/night':'/wipe');
+ if($('edge-link'))$('edge-link').href=(!revision&&mode==='day'?'edges-day.html#':'edges.html#')+selected+'/wipe';
+ if($('scene-link'))$('scene-link').href=(files[selected].details?'interior.html#':'index.html#')+selected+(daytime?'/day':'/night');
+ history.replaceState(null,'','#'+selected+'/'+mode);
+ draw();
+}
+async function choose(camera){
+ const id=++request;
+ selected=camera; drag=null;zoom=0; x=y=split=.5;
+ if(edges)[srcWidth,srcHeight]=files[camera].details?[1280,720]:[1920,1080];
+ stage.classList.add('busy');statusLine.textContent='正在读取原图…';
+ for(const b of $('cameras').children){
+  b.setAttribute('aria-pressed',b.value===camera);
+  if(b.value===camera)b.scrollIntoView({inline:'nearest',block:'nearest'});
+ }
+ switchMode(mode);
+ try {
+  const imgs=await Promise.all(panels.map(async pane=>{
+    const img=new Image();img.src=files[camera][pane.id];img.alt=files[camera].label+' '+titles[Number(pane.id==='night')];
+    await img.decode();return img;
+  }));
+  if(id!==request)return;
+  panels.forEach((pane,i)=>pane.replaceChildren(imgs[i]));
+  draw();statusLine.textContent='';stage.classList.remove('busy');
+ }catch(e){if(request===id)statusLine.textContent='未找到原图，请保留完整的场景输出目录。'}
+}
+for(const name of ids){
+ const b=document.createElement('button');b.value=name;
+ const photo=new Image();photo.alt='';const label=document.createElement('span');label.textContent=files[name].label;
+ b.append(photo,label);b.onclick=()=>choose(name);$('cameras').append(b);
+}
+for(const b of $('period').children)b.onclick=()=>switchMode(b.value);
+$('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()};
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'};
+function toggle(){zoom=zoom?0:1;draw()}
+$('scale').onclick=toggle;stage.ondblclick=toggle;
+stage.onwheel=e=>{
+ e.preventDefault();const {w,h,fit,z}=measure();const next=clamp(z*Math.exp(-clamp(e.deltaY,-200,200)*.002),fit,6);
+ const pane=panels[Number(mode==='side'&&e.clientX>=panels[1].getBoundingClientRect().left)];
+ const rect=pane.getBoundingClientRect();const k=1/z-1/next;
+ x+=(e.clientX-rect.left-w/2)*k/srcWidth;y+=(e.clientY-rect.top-h/2)*k/srcHeight;
+ zoom=next<=fit?0:next;draw();
+};
+stage.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||statusLine.textContent)return;
+ const {z,fit}=measure();
+ drag={wipe:mode==='wipe'&&(slider.contains(e.target)||z<=fit),x,y,sx:e.clientX,sy:e.clientY};
+ stage.setPointerCapture(e.pointerId);stage.onpointermove(e);
+};
+stage.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return;
+ const {w,iw,ih}=measure();
+ if(drag.wipe)split=clamp(.5+(e.clientX-stage.getBoundingClientRect().left-w/2)/Math.min(iw,w),0,1);
+ else{x=drag.x-(e.clientX-drag.sx)/iw;y=drag.y-(e.clientY-drag.sy)/ih}
+ draw();
+};
+stage.onlostpointercapture=()=>{drag=null};
+document.onkeydown=e=>{
+ if(e.metaKey||e.altKey||e.ctrlKey)return;
+ const key=e.key.toLowerCase(), action={a:'day',b:'night',w:'wipe',s:'side'};
+ if(Object.hasOwn(action,key))switchMode(action[key]);
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const d=e.key==='ArrowRight'?1:-1;e.preventDefault();
+  if(e.target===slider){split=clamp(split+d*.02,0,1);draw()}
+  else choose(ids[(ids.indexOf(selected)+ids.length+d)%ids.length]);
+ }
+};
+new ResizeObserver(draw).observe(stage);choose(selected);
+</script>
+</html>

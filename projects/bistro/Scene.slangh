@@ -1,0 +1,102 @@
+static const float PI=3.14159265359;
+struct Obj {
+    float4 x,y,z;
+    float4 nx,ny,nz;
+    float4 center,extent;  // w = orientation sign, coverage class
+    uint4 mesh;           // vertex, index, index count, material
+};
+struct Vertex {float4 p,n,t;}; // UV in p.w and n.w
+struct Material {float4 base,spec,emission,tex,workflow,mode;};
+struct Light {float4 position,color;};
+struct Camera {float3 pos,right,up,front;};
+
+[[vk::binding(0)]] StructuredBuffer<float4> frame;
+[[vk::binding(1)]] StructuredBuffer<Obj> objects;
+[[vk::binding(2)]] StructuredBuffer<Vertex> vertices;
+[[vk::binding(3)]] StructuredBuffer<uint> indices;
+[[vk::binding(4)]] StructuredBuffer<Material> materials;
+[[vk::binding(5)]] StructuredBuffer<Light> lights;
+[[vk::binding(6)]] SamplerState maps;
+[[vk::binding(7)]] Texture2D<float4> textures[];
+
+static const uint CULL=1,NORMAL=2,IBL=4,SUN_SHADOW=8,LOCAL=16,GI=32,REFLECT=64,
+    DENOISE=128,GLASS=256,TEMPORAL=512,BLOOM=1024,SOFT=2048,LOCAL_SHADOW=4096,DECALS=8192,MASK=16384,
+    HIT_LIGHTS=32768,GRID=65536,PRACTICALS=131072,FILM=262144,ADAPTIVE=524288,DIELECTRIC=1048576,REUSE=2097152,FIELD=4194304,WEIGHTED=8388608;
+bool enabled(uint bit){return (uint(frame[3].z)&bit)!=0;}
+float3 unit(float3 v){return v*rsqrt(max(1.e-15,dot(v,v)));}
+Camera camera(uint eye,bool previous=false){
+    uint start=6+eye*8+(previous?4:0);
+    Camera c={frame[start].xyz,frame[start+1].xyz,frame[start+2].xyz,frame[start+3].xyz};
+    return c;
+}
+float3 localPoint(Camera c,float3 world){
+    float3 p=world-c.pos;
+    return float3(dot(p,c.right),-dot(p,c.up),dot(p,c.front));
+}
+float4 clip(float3 v){
+    float4 l=frame[1];
+    float2 xy=v.xy/l.zw-2*frame[2].xy*frame[0].zw*v.z;
+    return float4(xy,(v.z-l.x)*(l.y/(l.y-l.x)),v.z);
+}
+float viewDepth(float z){
+    float2 l=frame[1].xy;
+    return l.x*l.y/(l.y-z*(l.y-l.x));
+}
+float3 direction(Camera c,float2 uv){
+    float2 xy=(uv*2-1)*frame[1].zw;
+    return c.front+xy.x*c.right-xy.y*c.up;
+}
+float3 transform(Obj o,float3 p){
+    float4 v=float4(p,1);
+    return float3(dot(o.x,v),dot(o.y,v),dot(o.z,v));
+}
+float3 normalOf(Obj o,float3 n){
+    return unit(float3(dot(o.nx.xyz,n),dot(o.ny.xyz,n),dot(o.nz.xyz,n)));
+}
+float3 tangentOf(Obj o,float3 t){
+    return unit(float3(dot(o.x.xyz,t),dot(o.y.xyz,t),dot(o.z.xyz,t)));
+}
+float2 uvOf(Vertex v){return float2(v.p.w,v.n.w);}
+float2 signs(float2 x){return float2(x.x>=0?1:-1,x.y>=0?1:-1);}
+float2 oct(float3 n){
+    n/=max(1.e-7,dot(abs(n),1.0.xxx));
+    return (n.z>=0?n.xy:(1-abs(n.yx))*signs(n.xy))*.5+.5;
+}
+float3 unoct(float2 e){
+    float2 f=e*2-1;
+    float3 n=float3(f,1-abs(f.x)-abs(f.y));
+    if(n.z<0)n.xy=(1-abs(n.yx))*signs(n.xy);
+    return unit(n);
+}
+struct Surface {float3 albedo,f0,n,emission;float rough,metal;};
+float luma(float3 c){return dot(c,float3(.2126,.7152,.0722));}
+float largest(float3 v){return max(v.r,max(v.g,v.b));}
+float4 texel(float index,float2 uv,float lod){
+    if(index<0)return 1;
+    return textures[NonUniformResourceIndex(uint(index))].SampleLevel(maps,uv,lod);
+}
+bool cutout(Material m,float alpha){
+    return m.mode.x==1&&enabled(MASK)&&alpha<m.workflow.w;
+}
+Surface decode(Material m,float4 base,float4 spec,float3 detail,float3 emission,float3 n,float4 t){
+    Surface s;
+    float3 tangent=unit(t.xyz-n*dot(n,t.xyz));
+    float3 B=sign(t.w)*cross(n,tangent);
+    float3 d=detail*2-1;
+    s.n=m.tex.z>=0&&enabled(NORMAL)?unit(n*max(.03,d.z)+(tangent*d.x+B*d.y)*m.emission.a):n;
+    s.emission=m.emission.rgb*emission;
+    if(m.workflow.x>0){
+        s.f0=saturate(m.spec.rgb*spec.rgb);
+        s.albedo=base.rgb*(1-largest(s.f0));
+        s.rough=1-m.spec.w*spec.w;
+        // Diagnostic only, F0 stays spectral in both lighting paths.
+        s.metal=saturate((largest(s.f0)-.04)/.96);
+    }else{
+        s.metal=m.workflow.y*spec.b;
+        s.rough=m.spec.w*spec.g;
+        s.albedo=base.rgb*(1-s.metal);
+        s.f0=lerp(.04.xxx,base.rgb,s.metal);
+    }
+    s.rough=clamp(s.rough,.055,1);
+    return s;
+}

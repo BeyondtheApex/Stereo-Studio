@@ -1,0 +1,21 @@
+groupshared uint bits[2];
+groupshared uint errors;
+
+void beginBlock(uint lane) {
+    if(lane<2)bits[lane]=0;
+    if(lane==0)errors=0;
+    GroupMemoryBarrierWithGroupSync();
+}
+uint recordMask(uint lane,uint mask,uint flags) {
+    uint old;
+    if(flags!=0) {
+        InterlockedOr(errors,flags,old);
+        return 0;
+    }
+    if(mask!=0)InterlockedOr(bits[lane/32],1u<<(lane%32),old);
+    return mask;
+}
+// Caller must synchronize the whole group after recording all lanes.
+uint4 finishBlock() {
+    return uint4(bits[0],bits[1],countbits(bits[0])+countbits(bits[1]),errors);
+}

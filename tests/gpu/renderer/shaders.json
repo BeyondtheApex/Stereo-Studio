@@ -1,0 +1,21 @@
+{
+  "triangle": {"file":"Shapes.slang","stage":"vertex","entry":"triangleVS"},
+  "solid": {"file":"Shapes.slang","stage":"fragment","entry":"solid"},
+  "screen": {"file":"Shapes.slang","stage":"vertex","entry":"screen"},
+  "streamVertex": {"file":"Stream.slang","stage":"vertex","entry":"streamVertex"},
+  "streamPixel": {"file":"Stream.slang","stage":"fragment","entry":"streamPixel"},
+  "probe": {"file":"Sampling.slang","stage":"fragment","entry":"probe"},
+  "halfDepth": {"file":"Sampling.slang","stage":"vertex","entry":"halfDepth"},
+  "writeDepth": {"file":"Sampling.slang","stage":"fragment","entry":"writeDepth"},
+  "invert": {"file":"Shapes.slang","stage":"fragment","entry":"invert"},
+  "issue": {"file":"Numbers.slang","stage":"compute","entry":"issue"},
+  "narrow": {"file":"Numbers.slang","stage":"compute","entry":"narrow"},
+  "apply": {"file":"Numbers.slang","stage":"compute","entry":"apply"},
+  "patch": {"file":"Numbers.slang","stage":"compute","entry":"patch","updates":["result"]},
+  "visible": {"file":"Instances.slang","stage":"compute","entry":"visible"},
+  "project": {"file":"Instances.slang","stage":"vertex","entry":"project"},
+  "place": {"file":"Instances.slang","stage":"compute","entry":"place"},
+  "instances": {"file":"Instances.slang","stage":"vertex","entry":"instances"},
+  "identify": {"file":"Instances.slang","stage":"fragment","entry":"identify"},
+  "stripe": {"file":"Instances.slang","stage":"vertex","entry":"stripe"}
+}

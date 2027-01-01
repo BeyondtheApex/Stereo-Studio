@@ -1,0 +1,5 @@
+{
+  "sampleGrid": {"file":"Sample.slang","stage":"raygeneration","entry":"sampleGrid"},
+  "miss": {"file":"../Miss.slang","stage":"miss","entry":"missRay"},
+  "hit": {"file":"../Hit.slang","stage":"closesthit","entry":"hitRay"}
+}

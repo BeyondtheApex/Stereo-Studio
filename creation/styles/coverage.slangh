@@ -1,0 +1,11 @@
+#ifndef STUDIO_HAND_COVERAGE
+#define STUDIO_HAND_COVERAGE
+#include "style/Inputs.slangh"
+
+float handCoverage(ObjectTags tags,uint side){
+    if(side==1u)return tags.leftHandMask;
+    if(side==2u)return saturate(tags.handMask-tags.leftHandMask);
+    return tags.handMask;
+}
+
+#endif

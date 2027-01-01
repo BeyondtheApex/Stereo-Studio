@@ -1,0 +1,4 @@
+{
+  "inspect": {"file":"Solver.slang","stage":"compute","entry":"inspect"},
+  "poseOnly": {"file":"Solver.slang","stage":"compute","entry":"poseOnly"}
+}

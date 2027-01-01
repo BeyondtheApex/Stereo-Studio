@@ -1,0 +1,124 @@
+struct Stroke {
+    float3 light;
+    float3 body;
+    float crease;
+    float gleam;
+    float glassEdge;
+    float relief;
+    float bend;
+};
+
+// Average within a plane. Keep changes in surface orientation, silhouettes,
+// transmission and pronounced pigment boundaries at full resolution.
+Stroke planes(int2 p, int2 hi, float4 face, float z, float3 base, float3 light, float3 ray) {
+    float3 accumLight=light*2, accumBase=base*2;
+    float weight=2, crease=0, gleam=0;
+    float raw=Y(light);
+    float glassEdge=0, relief=0;
+    float frontZ=glassZ[p];
+    float3 detail=octNormal(detailNormal[p].rg);
+    float bend=0;
+    uint cam=6+8*params.eye;
+    float2 pixelRay=2*frame[0].zw*frame[1].zw;
+    float2 slopeZ=pixelRay*float2(dot(face.xyz,frame[cam+1].xyz),-dot(face.xyz,frame[cam+2].xyz));
+    float normalRay=dot(face.xyz,ray);
+    int2 dirs[8]={int2(1,0),int2(0,1),int2(-1,0),int2(0,-1),
+                  int2(1,1),int2(1,-1),int2(-1,1),int2(-1,-1)};
+    [unroll] for(int i=0; i<8; ++i) {
+        int2 q=clamp(p+dirs[i],int2(0),hi);
+        float4 f=surface[q];
+        float depth=direct[q].w;
+        float3 a=albedo[q].rgb;
+        float3 l=radiance[q].rgb;
+        float dz=(depth-z)/max(.05,z);
+        float turn=saturate(1-dot(f.xyz,face.xyz));
+        // Subtract the depth change predicted by a common tangent plane.
+        // A receding surface is not a succession of tiny silhouettes.
+        if (face.w==f.w && turn<.02 && abs(normalRay)>.02) {
+            float offset=dot(slopeZ,float2(dirs[i]));
+            float residual=abs(dz*normalRay+(1+dz)*offset)/abs(normalRay);
+            dz=sign(dz)*min(abs(dz),residual);
+        }
+        float glassDelta=abs(frontZ-glassZ[q])/max(.0003,1.-frontZ);
+        glassEdge+=smoothstep(.005,.023,glassDelta);
+        float3 slope=octNormal(detailNormal[q].rg)-detail;
+        float same=1-smoothstep(.004,.018,abs(dz));
+        relief+=saturate(dot(slope,slope)*3.6)*same;
+        float3 tangent=frame[cam+1].xyz*dirs[i].x-frame[cam+2].xyz*dirs[i].y;
+        bend+=clamp(dot(slope,tangent),-.46,.46)*same*(i<4?1:.5);
+        float layer=smoothstep(.006,.035,abs(dz));
+        float boundary=max(layer,smoothstep(.12,.75,turn));
+        float taper=i<4?1:.58;
+        float contrast=abs(Y(l)-raw)/(.001+Y(l)+raw);
+        float diff=abs(Y(a)-Y(base))/(.009+Y(a)+Y(base));
+        float w=taper*(1-boundary)*(face.w==f.w?1:0)
+                      *(1-smoothstep(.16,.53,contrast))*(1-smoothstep(.19,.44,diff));
+        accumLight+=w*l;
+        accumBase+=w*a;
+        weight+=w;
+        float front=smoothstep(.004,.025,dz);
+        float delineation=1-.46*smoothstep(.39,.86,contrast);
+        crease+=taper*boundary*(.24+.76*front)*delineation;
+        gleam+=taper*saturate(-float(dirs[i].y))*boundary*(.24+.76*front)*delineation;
+    }
+    Stroke s;
+    s.light=accumLight/weight;
+    s.body=accumBase/weight;
+    s.crease=saturate(crease*.54);
+    s.relief=saturate(relief*.18);
+    s.bend=clamp(.61*bend,-1.,1.);
+    s.glassEdge=saturate(glassEdge*.31);
+    s.gleam=saturate(gleam*.52);
+    return s;
+}
+
+// Average the diffuse irradiance before the display transform. Dividing
+// out the local pigment lets a tile motif or wood grain cross the filter
+// unchanged. Depth, plane, residual contrast and gloss prevent light leaks.
+float3 soften(int2 p, int2 hi, float4 face, float4 key, float3 base, float3 light, float strength,
+              float3 ray, float3 n, out float recess, out float3 meanDirect) {
+    recess=0;
+    meanDirect=key.rgb;
+    if(strength<.01) return light;
+    float z=key.w;
+    uint cam=6+8*params.eye;
+    float2 steps=2*frame[0].zw*frame[1].zw;
+    float3 dx=frame[cam+1].xyz*steps.x;
+    float3 dy=-frame[cam+2].xyz*steps.y;
+    float3 sum=light*1.24;
+    float3 keySum=key.rgb*1.24;
+    float weight=1.24;
+    float3 denom=base+.012;
+    float energy=Y(light);
+    const int2 offsets[8]={int2(4,1),int2(-4,-1),int2(1,-4),int2(-1,4),
+        int2(6,-4),int2(-6,4),int2(4,6),int2(-4,-6)};
+    [unroll] for(int i=0;i<8;i++){
+        int2 q=clamp(p+offsets[i],int2(0),hi);
+        float4 f=surface[q];
+        float4 neighbour=direct[q];
+        float depth=neighbour.w;
+        float dz=abs(depth-z)/max(.05,z);
+        // The signed height above the tangent plane distinguishes a recess
+        // from a silhouette. Reuse the diffuse footprint, rejecting unrelated
+        // foreground geometry and long, grazing separations.
+        float3 span=(depth-z)*ray+depth*(dx*offsets[i].x+dy*offsets[i].y);
+        float r2=dot(span,span);
+        float elevation=dot(span,n)*rsqrt(.000001+r2);
+        float support=1-smoothstep(.0036,.085,r2);
+        recess+=smoothstep(.12,.78,elevation)*support;
+        float3 ratio=denom/(albedo[q].rgb+.012);
+        float3 adjusted=radiance[q].rgb*ratio;
+        float taper=1-smoothstep(.009,.037,dz);
+        float turn=smoothstep(.925,.993,dot(f.xyz,face.xyz));
+        float contrast=abs(Y(adjusted)-energy)/(.002+Y(adjusted)+energy);
+        float w=taper*turn*(f.w==face.w?1.:0.)*(1-smoothstep(.15,.42,contrast));
+        w*=1-smoothstep(.58,1.4,maxC(abs(ratio-1)));
+        sum+=w*adjusted;
+        // Reuse the irradiance footprint and the existing depth fetch.
+        keySum+=w*neighbour.rgb*ratio;
+        weight+=w;
+    }
+    recess=saturate(recess*.21)*strength;
+    meanDirect=keySum/weight;
+    return lerp(light,sum/weight,strength);
+}

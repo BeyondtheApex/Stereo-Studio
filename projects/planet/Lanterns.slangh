@@ -1,0 +1,9 @@
+// One bit set per finite emitter overlapping the expanded eye frustum.
+// The first word lets an empty tile skip all light and fog loops.
+struct Lamp {float4 point;float4 power;float4 axis;};
+[[vk::binding(12)]] StructuredBuffer<Lamp> lamps;
+struct Lens {uint eye;uint lights;};
+[[vk::push_constant]] ConstantBuffer<Lens> lens;
+uint tileBase(uint2 tile){
+    return (tile.y*((uint(frame[0].x)+15)/16)+tile.x)*(1+(lens.lights+31)/32);
+}

@@ -1,0 +1,40 @@
+#ifndef STUDIO_STANDARD_GEOMETRY
+#define STUDIO_STANDARD_GEOMETRY
+
+#include "Records.slangh"
+
+[[vk::binding(0,0)]] StructuredBuffer<GeometryVertex> geometry;
+[[vk::binding(1,0)]] StructuredBuffer<GeometryVertex> previousGeometry;
+[[vk::binding(2,0)]] StructuredBuffer<Instance> instances;
+[[vk::binding(3,0)]] StructuredBuffer<Camera> views;
+
+struct Interpolants {
+    float4 position:SV_Position;
+    float3 world:TEXCOORD0;
+    float3 normal:TEXCOORD1;
+    float4 tangent:TEXCOORD2;
+    float2 uv:TEXCOORD3;
+    float4 current:TEXCOORD4;
+    float4 previous:TEXCOORD5;
+    nointerpolation float4 tint:TEXCOORD6;
+    nointerpolation uint4 ids:TEXCOORD7;
+};
+
+// Reusable by custom vertex entries. Pass the same locally deformed positions
+// to every projection, including the shadow and cutout prepass.
+Interpolants projectVertex(GeometryVertex v,float3 previousPosition,uint index,uint eye) {
+    Instance instance=instances[index];
+    Camera camera=views[eye];
+    Interpolants i;
+    i.world=instance.current.transform(v.position.xyz,1.);
+    i.normal=instance.current.normal(v.normal.xyz);
+    i.tangent=float4(instance.current.transform(v.tangent.xyz,0.),v.tangent.w*instance.current.orientation());
+    i.current=camera.current.project(i.world);
+    i.previous=camera.previous.project(instance.previous.transform(previousPosition,1.));
+    i.position=i.current;
+    i.uv=v.uv.xy;
+    i.tint=instance.tint;
+    i.ids=instance.ids;
+    return i;
+}
+#endif

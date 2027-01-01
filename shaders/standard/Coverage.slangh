@@ -1,0 +1,13 @@
+#ifndef STUDIO_STANDARD_COVERAGE
+#define STUDIO_STANDARD_COVERAGE
+// Pure operations with no global bindings. Both texture encodings carry
+// linear alpha. Equality passes the mask, including the 0 and 1 endpoints.
+[ForceInline]
+float4 modulateTexel(float4 factor,float4 texel) {
+    return texel*factor;
+}
+[ForceInline]
+bool belowCutoff(float alpha,float threshold) {
+    return alpha<threshold;
+}
+#endif

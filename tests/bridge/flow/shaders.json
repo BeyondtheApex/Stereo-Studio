@@ -1,0 +1,7 @@
+{
+  "$include":["../../../shaders/work/shaders.json"],
+  "prepareRows":{"file":"Flow.slang","entry":"prepareRows","stage":"compute"},
+  "moveRows":{"file":"Flow.slang","entry":"moveRows","stage":"compute","updates":["transformed"]},
+  "projectRows":{"file":"Flow.slang","entry":"projectRows","stage":"vertex"},
+  "identifyRows":{"file":"Flow.slang","entry":"identifyRows","stage":"fragment"}
+}

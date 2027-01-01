@@ -1,0 +1,81 @@
+[[vk::binding(13)]] StructuredBuffer<uint> lightLists;
+float3 directLamp(Lamp lamp,float3 p,float3 n,float3 v,float3 a,float rough,float power){
+    float3 delta=lamp.point.xyz-p;
+    float d2=dot(delta,delta);
+    float d=sqrt(max(.0003,d2));
+    float3 to=delta/d;
+    float ndl=saturate(dot(to,n));
+    if(ndl<=0.||d>=lamp.point.w)return 0.;
+    float beam=lamp.axis.w>=0.?ramp(lamp.axis.w,lerp(lamp.axis.w,1.,.5),dot(lamp.axis.xyz,-to)):1.;
+    float falloff=sq(saturate(1.-d2/sq(lamp.point.w)));
+    float irradiance=power*beam*falloff/(d2+sq(lamp.power.w)+.032);
+    if(irradiance*max3(lamp.power.rgb)<.002)return 0.;
+    float alpha=clamp(rough*rough+.65*lamp.power.w/d,.038,.87);
+    float3 h=unit(to+v);
+    float spec=sq(alpha)/max(.00001,PI*sq(sq(saturate(dot(n,h)))*(sq(alpha)-1.)+1.));
+    float nv=saturate(dot(n,v));
+    float highlight=min(21.,spec*.046/(.26+nv));
+    float visible=1.;
+    if(!disabled(64)&&irradiance*max3(lamp.power.rgb)>.073&&d>lamp.power.w+.16)
+        visible=obstructed(p+n*.016,to,d-lamp.power.w-.083)?.052:1.;
+    return lamp.power.rgb*irradiance*ndl*(a+highlight)*visible;
+}
+float3 localLights(uint2 pixel,float3 origin,float3 rd,float distance,float4 base,float4 surface){
+    uint address=tileBase(pixel/16);
+    uint rows=lightLists[address];
+    if(rows==0)return 0.;
+    float3 p=origin+rd*distance;
+    float3 n=decodeNormal(surface.xy);
+    float3 lit=0.;
+    float fog=.32+.87*precipitation();
+    [loop]while(rows!=0){
+        uint row=firstbitlow(rows);
+        uint bits=lightLists[address+row+1];
+        rows&=rows-1;
+        [loop]while(bits!=0){
+            uint k=firstbitlow(bits);
+            bits&=bits-1;
+            Lamp lamp=lamps[row*32+k];
+            float3 to=lamp.point.xyz-origin;
+            float z=dot(rd,to);
+            float range=lamp.point.w;
+            if(z+range<=0.||z-distance>range)continue;
+            float power=lamp.axis.w< -1.5?.28+1.52*ramp(.61,.93,sin(timeNow()*4.7+.23)):1.;
+            if(abs(distance-z)<range&&surface.w<.01)
+                lit+=directLamp(lamp,p,n,-rd,base.rgb,surface.z,power);
+            // Integrate rain illuminated by each spotlight up to the visible
+            // surface. Sample uniformly in angle about the lamp, cancelling
+            // the inverse-square falloff along the ray.
+            float3 q=to-rd*z;
+            float d2=dot(q,q);
+            if(lamp.axis.w>=0.&&d2<sq(range)){
+                float halfChord=sqrt(sq(range)-d2);
+                float a=max(-z,-halfChord),b=min(distance-z,halfChord);
+                if(b>a){
+                    float scale=sqrt(d2+sq(lamp.power.w));
+                    float theta=atan(a/scale),step=(atan(b/scale)-theta)/6.;
+                    float integral=0.;
+                    [unroll]for(int j=0;j<6;j++){
+                        float t=scale*tan(theta+(j+.5)*step);
+                        float3 offset=rd*t-q;
+                        float cone=ramp(lamp.axis.w,lerp(lamp.axis.w,1.,.5),dot(lamp.axis.xyz,unit(offset)));
+                        integral+=cone*sq(saturate(1.-(d2+t*t)/sq(range)));
+                    }
+                    lit+=lamp.power.rgb*(.0021*fog*integral*step/scale);
+                }
+            }
+            // Finite emitter and near-field glare.
+            if(z>0.&&z<distance+1.6*lamp.power.w){
+                float radius=lamp.power.w;
+                float beam=lamp.axis.w<0.?1.:.17+.83*ramp(lamp.axis.w,1.,dot(lamp.axis.xyz,-rd));
+                float reach=.42*range;
+                float disk=saturate(1.-d2/sq(reach));
+                float halo=.011*disk*disk/(1.+d2*1.28);
+                float size=radius+z*.00112;
+                float core=exp(-d2/sq(size))*.133/(size*size+.31);
+                lit+=(halo+core)*lamp.power.rgb*beam*power*fog;
+            }
+        }
+    }
+    return lit;
+}

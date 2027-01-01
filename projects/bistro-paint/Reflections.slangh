@@ -1,0 +1,103 @@
+// A broad coloured reflection carries the volume. A smaller, brighter
+// core follows the reflected direction towards actual local emitters.
+// The low-frequency response is evaluated before temporal reconstruction.
+float3 reflectedLight(float3 q, float3 R, float roughness, float curve, float4 probe,
+                      out float3 highlights) {
+    float exterior=smoothstep(.002,.085,probe.x);
+    float room=saturate(.11*Y(probe.yzw));
+    float3 lampColor=sqrt(saturate(probe.yzw/max(.01,maxC(probe.yzw))));
+    float3 cool=float3(.29,.76,.84);
+    float3 warm=lerp(lampColor,float3(1,.94,.72),.37);
+    float3 lower=lerp(cool,float3(.44,.60,.72),exterior);
+    float3 upper=lerp(warm,float3(.73,.88,1.),exterior);
+    float hemi=smoothstep(-.44,.60,R.y);
+    float3 ambient=lerp(lower,upper,hemi);
+    float arc=exp2(-8*abs(R.y+.51))+.47*exp2(-15*abs(R.y-.11));
+    float3 reflected=ambient*(.095+.24*arc+.064*hemi)*(.49+.51*curve);
+    reflected*=lerp(.32+.68*room,.32,exterior);
+
+    // Approximate soft sources with two angular widths. Restrict the
+    // unshadowed lobe to the source range and gate it by received light.
+    float3 sum=0;
+    highlights=0;
+    float horizon=length(R.xz);
+#ifdef BISTRO_NIGHT
+    uint4 cellLights=nearbyLights(q);
+    [loop] while(any(cellLights!=0)){
+        uint i=takeLight(cellLights);
+#else
+    [loop] for (uint i=0;i<params.lightCount;++i) {
+#endif
+        float4 point=localLights[2*i];
+        float3 delta=point.xyz-q;
+        float r2=dot(delta,delta);
+        if (r2>=point.w*point.w) continue;
+        float invR=rsqrt(max(.0001,r2));
+        float3 direction=delta*invR;
+        float alignment=saturate(dot(R,direction));
+        float spread=.037+.057*curve+.097*roughness+min(.20,.14*invR);
+        float falloff=(1-alignment)/(spread*spread);
+        float4 source=localLights[2*i+1];
+        float window=1-r2/(point.w*point.w);
+        float power=source.w*window*window;
+        float strength=power/(power+6*(r2+.18));
+        float3 tint=sqrt(saturate(source.rgb));
+        // A local light illuminates both the fixture and the surfaces below
+        // it. Separate a compact reflection from the vertically extended
+        // return. Fade out the azimuth term at the poles.
+        float projection=horizon*length(direction.xz);
+        float azimuth=max(0.,projection-dot(R.xz,direction.xz))/max(.04,projection);
+        float width=.063+.085*roughness+.054*curve;
+        float vertical=exp2(-azimuth/(width*width)-2.65*abs(R.y-direction.y))
+                      *smoothstep(.04,.32,projection);
+        float centre=exp2(-3.9*falloff);
+        highlights+=strength*(.88*centre+.87*vertical)*lerp(tint,1.,.54);
+        sum+=strength*(.46*exp2(-1.9*falloff)*lerp(tint,1.,.32)
+                     +.21*exp2(-.26*falloff)*tint);
+    }
+    highlights/=1+.40*Y(highlights);
+    return reflected+sum/(1+.69*Y(sum));
+}
+
+float3 glassLight(float3 transmitted, float3 q, float3 V, float4 guide, float edge, float eyeSky) {
+    float3 n=guide.xyz*2-1;
+    if(dot(n,n)>1.7) return transmitted;
+    n=normalize(n);
+    float3 R=reflect(-V,n);
+    float cosine=saturate(abs(dot(n,V)));
+    float fresnel=pow(1-cosine,3);
+    float curve=guide.a;
+    float4 env=daylightAt(q+V*.23);
+    float open=smoothstep(.002,.080,env.x);
+    float room=saturate(.095*Y(env.yzw));
+    float3 highlights;
+    float3 front=reflectedLight(q,R,.08,curve,env,highlights);
+    // A flat window retains its view. Curvature exposes the shoulders
+    // of the reflection and concentrates light around the opposite rim.
+    float contour=saturate(.87*edge+.83*fresnel);
+    float lens=curve*(.53+.47*room);
+    // The broad field is only a potential source. Weight it by the light
+    // actually returning from behind the surface. A dark setting should
+    // keep its contrast through the glass, even close to a bright lamp.
+    float available=smoothstep(.055,.43,Y(transmitted));
+    float outsideView=eyeSky*(1-smoothstep(.0004,.013,env.x));
+    float support=lerp(.28,1.,available)*(.54+.46*max(room,open))*(1-.38*outsideView);
+    float3 rim=lerp(float3(1,.90,.68),float3(.77,.94,1.),open);
+    float3 cool=float3(.105,.46,.55);
+    float inner=exp2(-17*abs(cosine-.55));
+    float3 body=transmitted*lerp(1.,float3(.73,.93,.98),lens*(.62+.38*fresnel));
+    float3 across=normalize(float3(frame[4].z,0,-frame[4].x)+float3(.0001,0,0));
+    float side=abs(dot(across,R));
+    float line=exp2(-29*side)+.52*exp2(-18*abs(side-.83));
+    // Partition the reflected and transmitted lobes. A clear, front-facing
+    // wall should transmit its background, even under a bright luminaire.
+    float reflectivity=.075+.17*lens+.31*contour;
+    float3 edgeTint=lerp(cool,rim,saturate(.13+.48*available+.53*R.y));
+    float3 spec=front*reflectivity*support;
+    spec+=edgeTint*(.065+.23*lens)*contour*contour*support;
+    spec+=lens*(rim*.22*line*support+cool*.16*inner*(.42+.58*support));
+    // Small reflections of real luminaires can remain bright on a dark pane.
+    float3 points=highlights*(.10+.82*lens+.28*contour)*(.53+.47*support);
+    float attenuation=.105*lens+.20*contour+.43*Y(spec);
+    return body*(1-saturate(attenuation))+spec+points;
+}

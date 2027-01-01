@@ -1,0 +1,66 @@
+// Film heights are expressed in pixels. The symmetric derivative of the
+// summed surface gives one refraction even at a merging contact line.
+float filmHeight(float2 uv){
+    return glass.SampleLevel(bilinear,uv,0.).x;
+}
+float3 incidentLight(float2 uv){
+    // Reflect rays at the texture boundary instead of smearing the last
+    // column of pixels across an entire bead.
+    uv=1.-abs(1.-abs(uv));
+    float3 light=color.SampleLevel(bilinear,uv,0.).rgb;
+    if(!disabled(256))light+=.13*glow.SampleLevel(bilinear,uv,0.).rgb;
+    return light;
+}
+float3 lensWater(float2 uv,float3 background,uint eye){
+    if(disabled(16)||disabled(512))return background;
+    float4 film=glass.SampleLevel(bilinear,uv,0.);
+    if(film.y<.002)return background;
+    float wet=saturate(film.z/film.y);
+    float radius=film.w/film.y;
+    float2 dx=float2(frame[0].z,0.),dy=float2(0.,frame[0].w);
+    float2 slope=.5*float2(filmHeight(uv-dx)-filmHeight(uv+dx),
+                           filmHeight(uv-dy)-filmHeight(uv+dy));
+    float3 n=unit(float3(slope,1.));
+    float2 aspect=float2(frame[0].y/frame[0].x,1.);
+    // Trace a ray from the pupil through the flat glass and the curved
+    // water-air interface. Steep shoulders reflect internally.
+    const float ior=1.333;
+    float3 pupil=unit(float3((uv-.5)*frame[1].xy*.24,1.));
+    float nv=saturate(dot(pupil,n));
+    float k=1.-ior*ior*(1.-nv*nv);
+    float3 transmitted=ior*pupil+(sqrt(max(0.,k))-ior*nv)*n;
+    float2 bend=transmitted.xy/max(.39,transmitted.z)-pupil.xy/pupil.z;
+    float2 offset=aspect*bend*(.12+.11*ramp(3.,24.,radius));
+    float2 rayUV=uv+offset;
+    // A finite aperture integrates defocused lights in the HDR image.
+    // Slightly different angles for the three wavelengths are most visible
+    // in the bright rims of the navigation lights.
+    float2 blur=frame[0].zw*min(6.5,.89+.19*radius+1.7*(1.-nv));
+    float3 through=incidentLight(rayUV)*2.;
+    [unroll]for(int j=0;j<8;j++){
+        float s,c;sincos((float(j)+.5)*2.399963,s,c);
+        float2 pos=rayUV+blur*sqrt((float(j)+.5)*.125)*float2(c,s);
+        through+=incidentLight(pos);
+    }
+    through+=float3(incidentLight(rayUV-offset*.012).r,incidentLight(rayUV).g,
+                    incidentLight(rayUV+offset*.012).b);
+    through*=1./11.;
+    float3 reflected=incidentLight(uv-.145*aspect*n.xy);
+    float fresnel=.0204+.9796*pow(1.-nv,5.);
+    fresnel=lerp(fresnel,1.,ramp(.24,-.065,k));
+    // The sky reflected by the upper shoulder, the dark contact line and
+    // the concentrated caustic on the opposite side use different normals.
+    float sky=ramp(.34,-.83,n.y);
+    float3 skylight=float3(.105,.157,.234)*(.17+1.31*sky);
+    float3 surface=lerp(through*(.91+.30*n.y),.34*reflected+skylight,fresnel);
+    float2 source=float2(-.29+.12*eyeOffset(eye),-.53);
+    float2 delta=n.xy-source;
+    float glint=exp(-dot(delta,delta)*178.)+.19*exp(-dot(delta,delta)*29.);
+    float crescent=ramp(.14,.73,n.y)*exp(-sq((nv-.72)*6.8));
+    float3 rim=(.16+.64*lum(reflected)+.43*flash())*float3(.74,.87,1.);
+    surface+=rim*(glint+.58*crescent)*wet;
+    float contact=1.-ramp(.0,.20,film.x/max(1.,radius));
+    surface*=1.-.34*contact*wet;
+    float coverage=saturate(film.y)*(.17+.79*wet)*ramp(.18,2.1,radius)*ramp(0.,.11,wet);
+    return lerp(background,surface,coverage);
+}

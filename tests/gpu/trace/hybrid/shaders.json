@@ -1,0 +1,9 @@
+{
+  "$include": ["../../../../shaders/trace/entries.json"],
+  "screen": {"file":"../../renderer/Shapes.slang","entry":"screen","stage":"vertex"},
+  "projectSurface": {"file":"Surface.slang","entry":"projectSurface","stage":"vertex"},
+  "guideSurface": {"file":"Surface.slang","entry":"guideSurface","stage":"fragment"},
+  "integrate": {"file":"Surface.slang","entry":"integrate","stage":"raygeneration"},
+  "shadeSurface": {"file":"Surface.slang","entry":"shadeSurface","stage":"closesthit"},
+  "clearSky": {"file":"Surface.slang","entry":"clearSky","stage":"miss"}
+}

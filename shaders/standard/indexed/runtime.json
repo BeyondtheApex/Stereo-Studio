@@ -1,0 +1,9 @@
+{
+  "runtimeDepth": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableDepth"},
+  "runtimeColor": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableColor"},
+  "runtimeId": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableId"},
+  "runtimeGuides": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableGuides"},
+  "runtimeLitColor": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableLitColor"},
+  "runtimeLitId": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableLitId"},
+  "runtimeLitGuides": {"file":"Runtime.slang","stage":"fragment","indexed":true,"entry":"tableLitGuides"}
+}

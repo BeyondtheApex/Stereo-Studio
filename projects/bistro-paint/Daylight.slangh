@@ -1,0 +1,33 @@
+// Sky exposure and a soft RGB fill from the local lights, in world space.
+[[vk::binding(10)]] StructuredBuffer<float4> volumes;
+[[vk::binding(11)]] StructuredBuffer<float4> openness;
+
+float4 volumeLight(uint grid, float3 q, out float support) {
+    float4 a=volumes[2*grid];
+    uint4 b=uint4(volumes[2*grid+1]);
+    float3 cell=(q-a.xyz)/a.w;
+    // Both grids start near ground level. Their first layer is a valid
+    // measurement. Fade below it so the two grids don't lose support
+    // together and introduce unoccluded sky inside covered spaces.
+    const float fadeCells=1.6;
+    float3 margin=min(cell+float3(0,fadeCells,0),b.xyz-1-cell);
+    support=smoothstep(0,fadeCells,min(min(margin.x,margin.y),margin.z));
+    cell=clamp(cell,0.0,float3(b.xyz-1));
+    uint3 index=min(uint3(cell),b.xyz-2);
+    float3 w=cell-index;
+    uint start=b.w+index.x+b.x*(index.y+b.y*index.z);
+    float4 result=0;
+    [unroll]for(uint z=0;z<2;++z) [unroll]for(uint y=0;y<2;++y){
+        uint i=start+(y+z*b.y)*b.x;
+        result+=lerp(openness[i],openness[i+1],w.x)
+              *(y==0?1-w.y:w.y)*(z==0?1-w.z:w.z);
+    }
+    return result;
+}
+float4 daylightAt(float3 q) {
+    float weight, outer;
+    float4 fine=volumeLight(0,q,weight);
+    if(weight>.999) return fine;
+    float4 coarse=volumeLight(1,q,outer);
+    return lerp(lerp(float4(.20,0,0,0),coarse,outer),fine,weight);
+}

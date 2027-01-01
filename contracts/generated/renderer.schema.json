@@ -1,0 +1,1559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studio.invalid/contracts.json",
+  "$defs": {
+    "RenderSampling": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "$ref": "#/$defs/RenderFilter"
+        },
+        "mag": {
+          "$ref": "#/$defs/RenderFilter"
+        },
+        "mip": {
+          "$ref": "#/$defs/RenderFilter"
+        },
+        "u": {
+          "$ref": "#/$defs/RenderAddress"
+        },
+        "v": {
+          "$ref": "#/$defs/RenderAddress"
+        },
+        "w": {
+          "$ref": "#/$defs/RenderAddress"
+        },
+        "minLod": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxLod": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bias": {
+          "type": "number"
+        },
+        "compare": {
+          "$ref": "#/$defs/RenderCompare"
+        },
+        "anisotropy": {
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "RenderFilter": {
+      "type": "string",
+      "enum": [
+        "nearest",
+        "linear"
+      ]
+    },
+    "RenderAddress": {
+      "type": "string",
+      "enum": [
+        "clamp",
+        "repeat",
+        "mirror",
+        "border"
+      ]
+    },
+    "RenderCompare": {
+      "type": "string",
+      "enum": [
+        "less",
+        "less-equal",
+        "equal",
+        "greater",
+        "greater-equal",
+        "always"
+      ]
+    },
+    "RenderResource": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "format": {
+          "$ref": "#/$defs/RenderFormat"
+        },
+        "semantic": {
+          "$ref": "#/$defs/RenderSemantic"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "mips": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "initial": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4194304
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "cube": {
+          "type": "boolean"
+        },
+        "streamMips": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "semantic",
+        "width",
+        "height",
+        "layers",
+        "mips",
+        "samples",
+        "external"
+      ],
+      "additionalProperties": false
+    },
+    "RenderFormat": {
+      "type": "string",
+      "enum": [
+        "buffer",
+        "rgba8-unorm",
+        "rgba8-srgb",
+        "rgba16-float",
+        "rgba32-float",
+        "r32-uint",
+        "depth32-float",
+        "r8-unorm",
+        "rg8-unorm",
+        "r16-float",
+        "rg16-float",
+        "r32-float",
+        "r11g11b10-float",
+        "bc5-unorm",
+        "bc5-snorm",
+        "bc6h-ufloat",
+        "bc6h-sfloat",
+        "bc7-unorm",
+        "bc7-srgb"
+      ]
+    },
+    "RenderSemantic": {
+      "type": "string",
+      "enum": [
+        "data",
+        "linear",
+        "display",
+        "depth"
+      ]
+    },
+    "RenderSlice": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "mip": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "first": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "levels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "index",
+        "mip",
+        "first",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "RenderTextureTable": {
+      "type": "object",
+      "properties": {
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "variable": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "updateAfterBind": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "capacity"
+      ],
+      "additionalProperties": false
+    },
+    "RenderArgument": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "binding": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "access": {
+          "$ref": "#/$defs/RenderAccess"
+        },
+        "sampler": {
+          "$ref": "#/$defs/RenderSampler"
+        },
+        "view": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderSlice"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "table": {
+          "$ref": "#/$defs/RenderTextureTable"
+        },
+        "acceleration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sampling": {
+          "$ref": "#/$defs/RenderSampling"
+        }
+      },
+      "required": [
+        "name",
+        "binding",
+        "access"
+      ],
+      "additionalProperties": false
+    },
+    "RenderAccess": {
+      "type": "string",
+      "enum": [
+        "read",
+        "write",
+        "update",
+        "sample",
+        "sampler",
+        "uniform",
+        "query"
+      ]
+    },
+    "RenderSampler": {
+      "type": "string",
+      "enum": [
+        "nearest-clamp",
+        "linear-clamp",
+        "trilinear-repeat",
+        "linear-less-equal"
+      ]
+    },
+    "RenderShader": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "$ref": "#/$defs/RenderStage"
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderArgument"
+          },
+          "maxItems": 64
+        },
+        "constants": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "stage",
+        "entry",
+        "module",
+        "args",
+        "constants"
+      ],
+      "additionalProperties": false
+    },
+    "RenderStage": {
+      "type": "string",
+      "enum": [
+        "vertex",
+        "fragment",
+        "compute",
+        "raygeneration",
+        "miss",
+        "closesthit",
+        "anyhit",
+        "intersection",
+        "callable",
+        "task",
+        "mesh"
+      ]
+    },
+    "RenderColor": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "resolve": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "load": {
+          "$ref": "#/$defs/RenderLoad"
+        },
+        "store": {
+          "type": "boolean"
+        },
+        "clear": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "blend": {
+          "$ref": "#/$defs/RenderBlend"
+        }
+      },
+      "required": [
+        "view",
+        "load",
+        "store",
+        "clear",
+        "blend"
+      ],
+      "additionalProperties": false
+    },
+    "RenderLoad": {
+      "type": "string",
+      "enum": [
+        "clear",
+        "load",
+        "discard"
+      ]
+    },
+    "RenderBlend": {
+      "type": "string",
+      "enum": [
+        "opaque",
+        "alpha",
+        "add"
+      ]
+    },
+    "RenderDepthBias": {
+      "type": "object",
+      "properties": {
+        "constant": {
+          "type": "number"
+        },
+        "slope": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "constant",
+        "slope"
+      ],
+      "additionalProperties": false
+    },
+    "RenderDepth": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "resolve": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "resolveMode": {
+          "$ref": "#/$defs/RenderDepthResolve"
+        },
+        "bias": {
+          "$ref": "#/$defs/RenderDepthBias"
+        },
+        "load": {
+          "$ref": "#/$defs/RenderLoad"
+        },
+        "store": {
+          "type": "boolean"
+        },
+        "compare": {
+          "$ref": "#/$defs/RenderCompare"
+        },
+        "clear": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "write": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "view",
+        "load",
+        "store",
+        "compare",
+        "clear",
+        "write"
+      ],
+      "additionalProperties": false
+    },
+    "RenderDepthResolve": {
+      "type": "string",
+      "enum": [
+        "first",
+        "min",
+        "max",
+        "min-or-first"
+      ]
+    },
+    "RenderRect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "RenderAttribute": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "scalar": {
+          "$ref": "#/$defs/RenderComponent"
+        },
+        "lanes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "location",
+        "offset",
+        "scalar",
+        "lanes"
+      ],
+      "additionalProperties": false
+    },
+    "RenderComponent": {
+      "type": "string",
+      "enum": [
+        "float32",
+        "int32",
+        "uint32"
+      ]
+    },
+    "RenderStream": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 4294967295
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderAttribute"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "view",
+        "stride",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "RenderMeshDispatch": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "shader": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "shader",
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    "RenderDraw": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "graphics"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "vertex": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "mesh": {
+          "$ref": "#/$defs/RenderMeshDispatch"
+        },
+        "stream": {
+          "$ref": "#/$defs/RenderStream"
+        },
+        "fragment": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderColor"
+          },
+          "maxItems": 8
+        },
+        "depth": {
+          "$ref": "#/$defs/RenderDepth"
+        },
+        "topology": {
+          "$ref": "#/$defs/RenderTopology"
+        },
+        "cull": {
+          "$ref": "#/$defs/RenderCull"
+        },
+        "mask": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "viewport": {
+          "$ref": "#/$defs/RenderRect"
+        },
+        "firstInstance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "firstVertex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "vertexOffset": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "vertices": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "instances": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "indices": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "indirect": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "drawCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "fragment",
+        "colors",
+        "topology",
+        "cull",
+        "mask",
+        "firstInstance",
+        "firstVertex",
+        "vertexOffset",
+        "vertices",
+        "instances"
+      ],
+      "additionalProperties": false
+    },
+    "RenderTopology": {
+      "type": "string",
+      "enum": [
+        "triangles",
+        "lines",
+        "points"
+      ]
+    },
+    "RenderCull": {
+      "type": "string",
+      "enum": [
+        "none",
+        "front",
+        "back"
+      ]
+    },
+    "RenderDispatch": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "compute"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "kernel": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "indirect": {
+          "$ref": "#/$defs/RenderSlice"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "kernel",
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    "RenderCopy": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "copy"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "source": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "target": {
+          "$ref": "#/$defs/RenderSlice"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "source",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "RenderInstance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "mask": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "mesh": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "record": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63,
+          "default": 0
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "mask",
+        "mesh",
+        "transform"
+      ],
+      "additionalProperties": false
+    },
+    "RenderMesh": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/RenderGeometry"
+        },
+        "stream": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 4294967295
+        },
+        "indices": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "opaque": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "kind",
+        "stream",
+        "count",
+        "stride"
+      ],
+      "additionalProperties": false
+    },
+    "RenderGeometry": {
+      "type": "string",
+      "enum": [
+        "triangles",
+        "aabbs"
+      ]
+    },
+    "RenderBuildBudget": {
+      "type": "object",
+      "properties": {
+        "primitives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "storageBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "scratchBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "updates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295,
+          "description": "Per slot. Limit consecutive topology-preserving updates between full builds."
+        }
+      },
+      "additionalProperties": false
+    },
+    "RenderBuild": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "build"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "mode": {
+          "$ref": "#/$defs/RenderBuildMode"
+        },
+        "meshes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderMesh"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderInstance"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "budget": {
+          "$ref": "#/$defs/RenderBuildBudget"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "mode",
+        "meshes",
+        "instances"
+      ],
+      "additionalProperties": false
+    },
+    "RenderBuildMode": {
+      "type": "string",
+      "enum": [
+        "fixed",
+        "rebuild",
+        "update"
+      ]
+    },
+    "RenderAcquire": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "acquire"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "op",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "RenderHitGroup": {
+      "type": "object",
+      "properties": {
+        "closest": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "any": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "intersection": {
+          "$ref": "#/$defs/RenderShader"
+        }
+      },
+      "required": [
+        "closest"
+      ],
+      "additionalProperties": false
+    },
+    "RenderTraceBudget": {
+      "type": "object",
+      "properties": {
+        "payloadBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "callableBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "attributeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "stackBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "tableBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    },
+    "RenderTrace": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "trace"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "generation": {
+          "$ref": "#/$defs/RenderShader"
+        },
+        "misses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderShader"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "hits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderHitGroup"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "callables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderShader"
+          },
+          "maxItems": 64
+        },
+        "budget": {
+          "$ref": "#/$defs/RenderTraceBudget"
+        },
+        "recursion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "extent": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "indirect": {
+          "$ref": "#/$defs/RenderSlice"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "generation",
+        "misses",
+        "hits",
+        "callables",
+        "recursion",
+        "extent"
+      ],
+      "additionalProperties": false
+    },
+    "RenderPassViews": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/RenderPassMode"
+        },
+        "maxBatch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "history": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "maxBatch",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "RenderPassMode": {
+      "type": "string",
+      "enum": [
+        "independent",
+        "single",
+        "batch"
+      ]
+    },
+    "RenderExtension": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "manifest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "contract": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "configVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "views": {
+          "$ref": "#/$defs/RenderPassViews"
+        },
+        "execution": {
+          "$ref": "#/$defs/RenderExecution"
+        }
+      },
+      "required": [
+        "name",
+        "manifest",
+        "contract",
+        "configVersion",
+        "views"
+      ],
+      "additionalProperties": false
+    },
+    "RenderExecution": {
+      "type": "string",
+      "enum": [
+        "host",
+        "external"
+      ]
+    },
+    "RenderPassPort": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "access": {
+          "$ref": "#/$defs/RenderAccess"
+        },
+        "view": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "rect": {
+          "$ref": "#/$defs/RenderRect"
+        }
+      },
+      "required": [
+        "name",
+        "access",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "RenderPassBinding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderPassPort"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "ports"
+      ],
+      "additionalProperties": false
+    },
+    "RenderExternal": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "external"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "instance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "extension": {
+          "$ref": "#/$defs/RenderExtension"
+        },
+        "config": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "maxItems": 4096
+        },
+        "budgetBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderPassBinding"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "batchWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "instance",
+        "extension",
+        "config",
+        "bindings",
+        "batchWidth"
+      ],
+      "additionalProperties": false
+    },
+    "RenderOutput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "view": {
+          "$ref": "#/$defs/RenderSlice"
+        },
+        "readback": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "view",
+        "readback"
+      ],
+      "additionalProperties": false
+    },
+    "RenderDiagnostics": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "type": "boolean"
+        },
+        "graph": {
+          "type": "boolean"
+        },
+        "timing": {
+          "type": "boolean"
+        },
+        "resources": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "labels",
+        "graph",
+        "timing",
+        "resources"
+      ],
+      "additionalProperties": false
+    },
+    "RendererIR": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "studio-renderer"
+        },
+        "version": {
+          "type": "number",
+          "const": 2
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderResource"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderStep"
+          },
+          "minItems": 1,
+          "maxItems": 8192
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderOutput"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "diagnostics": {
+          "$ref": "#/$defs/RenderDiagnostics"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "resources",
+        "steps",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "RenderStep": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RenderDraw"
+        },
+        {
+          "$ref": "#/$defs/RenderDispatch"
+        },
+        {
+          "$ref": "#/$defs/RenderCopy"
+        },
+        {
+          "$ref": "#/$defs/RenderBuild"
+        },
+        {
+          "$ref": "#/$defs/RenderAcquire"
+        },
+        {
+          "$ref": "#/$defs/RenderTrace"
+        },
+        {
+          "$ref": "#/$defs/RenderExternal"
+        }
+      ]
+    },
+    "RenderLink": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "selection": {
+          "$ref": "#/$defs/RenderSelection"
+        },
+        "maxAgeUs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "initial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "input",
+        "producer",
+        "output",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "RenderSelection": {
+      "type": "string",
+      "enum": [
+        "current",
+        "latest",
+        "previous",
+        "exact"
+      ]
+    },
+    "RenderUnit": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "graph": {
+          "$ref": "#/$defs/RendererIR"
+        },
+        "trigger": {
+          "$ref": "#/$defs/RenderTrigger"
+        },
+        "frequencyHz": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 100000
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "iterations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "budgetUs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "finalReadback": {
+          "type": "boolean"
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 64
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderLink"
+          },
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "name",
+        "graph",
+        "trigger",
+        "slots",
+        "links"
+      ],
+      "additionalProperties": false
+    },
+    "RenderTrigger": {
+      "type": "string",
+      "enum": [
+        "display",
+        "fixed",
+        "event",
+        "progressive"
+      ]
+    },
+    "RenderSession": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "studio-render-session"
+        },
+        "version": {
+          "type": "number",
+          "const": 2
+        },
+        "pipelines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderUnit"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "pipelines"
+      ],
+      "additionalProperties": false
+    },
+    "RenderOp": {
+      "type": "string",
+      "enum": [
+        "graphics",
+        "compute",
+        "copy",
+        "build",
+        "acquire",
+        "trace",
+        "external"
+      ]
+    }
+  }
+}

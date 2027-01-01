@@ -1,0 +1,14 @@
+{
+  "skin": {"file":"skin.slang","entry":"skin","stage":"compute"},
+  "surfaceVertex": {"file":"surface.slang","entry":"surfaceVertex","stage":"vertex"},
+  "surfacePixel": {"file":"surface.slang","entry":"surfacePixel","stage":"fragment"},
+  "emissionVertex": {"file":"surface.slang","entry":"emissionVertex","stage":"vertex"},
+  "emissionPixel": {"file":"emission.slang","entry":"emissionPixel","stage":"fragment"},
+  "surfaceGrid": {"file":"surface.slang","entry":"surfaceGrid","stage":"vertex"},
+  "liquidSurface": {"file":"dynamics.slang","entry":"liquidSurface","stage":"compute"},
+  "shadowVertex": {"file":"surface.slang","entry":"shadowVertex","stage":"vertex"},
+  "shadowDepth": {"file":"surface.slang","entry":"shadowDepth","stage":"fragment"},
+  "fullscreen": {"file":"display.slang","entry":"fullscreen","stage":"vertex"},
+  "develop": {"file":"display.slang","entry":"develop","stage":"fragment"},
+  "present": {"file":"display.slang","entry":"present","stage":"fragment"}
+}

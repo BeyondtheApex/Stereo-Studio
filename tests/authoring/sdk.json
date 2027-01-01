@@ -1,0 +1,11 @@
+{
+  "$include": [
+    "../../shaders/work/shaders.json",
+    "../../shaders/standard/mipped.json",
+    "../../shaders/standard/character.json",
+    "../../shaders/standard/mesh/shaders.json",
+    "../../shaders/standard/output/shaders.json",
+    "../../shaders/standard/indexed/shaders.json",
+    "../../shaders/standard/indexed/runtime.json"
+  ]
+}

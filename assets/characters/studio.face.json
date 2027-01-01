@@ -1,0 +1,26 @@
+{
+  "format": "studio-face",
+  "version": 1,
+  "referenceHeight": 1.72,
+  "vertexCount": 211556,
+  "rightEye": [
+    -0.02056,
+    1.50419,
+    0.0804
+  ],
+  "leftEye": [
+    0.05014,
+    1.50465,
+    0.08
+  ],
+  "mouth": [
+    0.01572,
+    1.44419,
+    0.1
+  ],
+  "eyeHalfWidth": 0.0167,
+  "lidHeight": 0.00665,
+  "browHeight": 0.023,
+  "mouthHalfWidth": 0.0318,
+  "mouthCornerLift": 0.0021
+}

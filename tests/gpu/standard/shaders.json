@@ -1,0 +1,7 @@
+{
+  "$include": ["../../../shaders/standard/shaders.json"],
+  "deform": {"file":"Paint.slang","stage":"compute","entry":"deform"},
+  "posterColor": {"file":"Paint.slang","stage":"fragment","entry":"posterColor"},
+  "posterGuides": {"file":"Paint.slang","stage":"fragment","entry":"posterGuides"},
+  "displaced": {"file":"Paint.slang","stage":"vertex","entry":"displaced"}
+}

@@ -1,0 +1,245 @@
+{
+  "abi": {
+    "version": 4,
+    "oldest": 3
+  },
+  "digest": "49470dc83fecd4ad467772faf0bb5ed7b915798adf0dc8de9e0444c863eccd1d",
+  "types": {
+    "SurfaceVertex": {
+      "bytes": 64,
+      "fields": [
+        {
+          "name": "position",
+          "type": "Float4",
+          "offset": 0,
+          "spv": "vec4"
+        },
+        {
+          "name": "normal",
+          "type": "Float4",
+          "offset": 16,
+          "spv": "vec4"
+        },
+        {
+          "name": "tangent",
+          "type": "Float4",
+          "offset": 32,
+          "spv": "vec4"
+        },
+        {
+          "name": "uv",
+          "type": "Float4",
+          "offset": 48,
+          "spv": "vec4"
+        }
+      ]
+    },
+    "PointLamp": {
+      "bytes": 32,
+      "fields": [
+        {
+          "name": "position",
+          "type": "Float4",
+          "offset": 0,
+          "spv": "vec4"
+        },
+        {
+          "name": "energy",
+          "type": "Float4",
+          "offset": 16,
+          "spv": "vec4"
+        }
+      ]
+    },
+    "SceneData": {
+      "bytes": 1008,
+      "fields": [
+        {
+          "name": "eyeVP",
+          "type": "Matrix4",
+          "offset": 0,
+          "count": 2,
+          "stride": 64,
+          "spv": "mat4"
+        },
+        {
+          "name": "lightVP",
+          "type": "Matrix4",
+          "offset": 128,
+          "spv": "mat4"
+        },
+        {
+          "name": "eyes",
+          "type": "Float4",
+          "offset": 192,
+          "count": 2,
+          "stride": 16,
+          "spv": "vec4"
+        },
+        {
+          "name": "key",
+          "type": "Float4",
+          "offset": 224,
+          "spv": "vec4"
+        },
+        {
+          "name": "keyRGB",
+          "type": "Float4",
+          "offset": 240,
+          "spv": "vec4"
+        },
+        {
+          "name": "sky",
+          "type": "Float4",
+          "offset": 256,
+          "spv": "vec4"
+        },
+        {
+          "name": "control",
+          "type": "Float4",
+          "offset": 272,
+          "spv": "vec4"
+        },
+        {
+          "name": "prop",
+          "type": "Float4",
+          "offset": 288,
+          "spv": "vec4"
+        },
+        {
+          "name": "hand",
+          "type": "Float4",
+          "offset": 304,
+          "spv": "vec4"
+        },
+        {
+          "name": "paint",
+          "type": "Float4",
+          "offset": 320,
+          "spv": "vec4"
+        },
+        {
+          "name": "look",
+          "type": "Float4",
+          "offset": 336,
+          "spv": "vec4"
+        },
+        {
+          "name": "film",
+          "type": "Float4",
+          "offset": 352,
+          "spv": "vec4"
+        },
+        {
+          "name": "lens",
+          "type": "Float4",
+          "offset": 368,
+          "spv": "vec4"
+        },
+        {
+          "name": "info",
+          "type": "Float4",
+          "offset": 384,
+          "spv": "vec4"
+        },
+        {
+          "name": "flags",
+          "type": "Uint4",
+          "offset": 400,
+          "spv": "uvec4"
+        },
+        {
+          "name": "operations",
+          "type": "Uint4",
+          "offset": 416,
+          "count": 2,
+          "stride": 16,
+          "spv": "uvec4"
+        },
+        {
+          "name": "simulation",
+          "type": "Float4",
+          "offset": 448,
+          "spv": "vec4"
+        },
+        {
+          "name": "apparatus",
+          "type": "Float4",
+          "offset": 464,
+          "spv": "vec4"
+        },
+        {
+          "name": "count",
+          "type": "Uint4",
+          "offset": 480,
+          "spv": "uvec4"
+        },
+        {
+          "name": "lamps",
+          "type": "PointLamp",
+          "offset": 496,
+          "count": 8,
+          "stride": 32,
+          "spv": "PointLamp"
+        },
+        {
+          "name": "userValues",
+          "type": "Float4",
+          "offset": 752,
+          "count": 16,
+          "stride": 16,
+          "spv": "vec4"
+        }
+      ]
+    },
+    "FilterScene": {
+      "base": "SceneData",
+      "bytes": 1136,
+      "fields": [
+        {
+          "name": "inverseVP",
+          "type": "Matrix4",
+          "offset": 1008,
+          "count": 2,
+          "stride": 64,
+          "spv": "mat4"
+        }
+      ]
+    },
+    "ExtendedScene": {
+      "base": "FilterScene",
+      "bytes": 1152,
+      "fields": [
+        {
+          "name": "lightParents",
+          "type": "Uint4",
+          "offset": 1136,
+          "spv": "uvec4"
+        }
+      ]
+    },
+    "Params": {
+      "bytes": 48,
+      "fields": [
+        {
+          "name": "base",
+          "type": "Float4",
+          "offset": 0,
+          "spv": "vec4"
+        },
+        {
+          "name": "surface",
+          "type": "Float4",
+          "offset": 16,
+          "spv": "vec4"
+        },
+        {
+          "name": "flags",
+          "type": "Uint4",
+          "offset": 32,
+          "spv": "uvec4"
+        }
+      ]
+    }
+  }
+}

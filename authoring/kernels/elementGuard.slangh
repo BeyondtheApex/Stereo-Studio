@@ -1,0 +1,4 @@
+// Element dispatches round up the number of workgroups. Include this at
+// the start of the selected entry before touching any buffer or image.
+// Kernels requiring a group barrier must use groups() and their own mask.
+if (id.x >= args.count) return;

@@ -1,0 +1,4 @@
+{
+  "$include": ["shaders.json"],
+  "motion": {"file":"Motion.slang","stage":"compute","entry":"motion"}
+}

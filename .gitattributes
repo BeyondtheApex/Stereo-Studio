@@ -1,0 +1,12 @@
+*.glb binary
+*.png binary
+*.exr binary
+*.spv binary
+# Frozen workload manifests fingerprint these source bytes verbatim.
+assets/characters/studio.face.json -text whitespace=cr-at-eol
+assets/characters/companion.face.json -text whitespace=cr-at-eol
+
+# The pass studies record evaluator bytes and recheck them on replay.
+tests/gpu/renderer/pass/cost.py text eol=lf
+tests/gpu/renderer/pass/batch_cost.py text eol=lf
+tests/gpu/renderer/pass/interleaved_cost.py text eol=lf

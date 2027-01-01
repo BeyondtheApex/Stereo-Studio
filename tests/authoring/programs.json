@@ -1,0 +1,28 @@
+{
+    "studio:tests/authoring/filters.slang": [
+        "selectLight",
+        "tintLight",
+        "blurMask",
+        "eyeField",
+        "unpackField",
+        "blendLight"
+    ],
+    "studio:tests/authoring/shading.slang": [
+        "mixFinish",
+        "showHands"
+    ],
+    "studio:tests/authoring/horizon.slang": [
+        "cones"
+    ],
+    "studio:tests/capture/Optics.slang": [
+        "chart",
+        "signedRadius",
+        "wedge"
+    ],
+    "studio:tests/capture/Skin.slang": [
+        "skinAtlas",
+        "skinProbe",
+        "labelAtlas",
+        "labelCoverage"
+    ]
+}

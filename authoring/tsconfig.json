@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022"
+    ],
+    "types": [],
+    "module": "commonjs",
+    "moduleResolution": "Node",
+    "paths": {
+      "studio": ["./sdk.ts"],
+      "studio/launcher": ["./launcher.d.ts"],
+      "studio/renderer": ["./renderer.ts"],
+      "studio/session": ["./session.ts"]
+    },
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmitOnError": true,
+    "allowJs": false,
+    "skipLibCheck": false
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.cts",
+    "./**/*.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    "indirect.ts",
+    "standard"
+  ]
+}

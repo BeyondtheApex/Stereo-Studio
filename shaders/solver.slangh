@@ -1,0 +1,27 @@
+#ifndef STUDIO_SOLVER_BINDINGS
+#define STUDIO_SOLVER_BINDINGS
+#include "poseLayout.slangh"
+
+// Poses are raw XYZW then XYZ, in metres, without vector alignment padding.
+// The caller must select an enabled body in the bound generation.
+struct SolverPose {float4 rotation;float3 position;};
+SolverPose solverPoseAt(ByteAddressBuffer source,uint offset) {
+    SolverPose result;
+    result.rotation=asfloat(source.Load4(offset));
+    result.position=asfloat(source.Load3(offset+STUDIO_POSE_XYZ));
+    return result;
+}
+SolverPose solverHand(ByteAddressBuffer source){return solverPoseAt(source,0);}
+SolverPose solverProp(ByteAddressBuffer source){return solverPoseAt(source,STUDIO_POSE_STRIDE);}
+SolverPose solverBody(ByteAddressBuffer source,uint lane){
+    return solverPoseAt(source,STUDIO_POSE_EXTRA+lane*STUDIO_POSE_STRIDE);
+}
+
+// Two little-endian words per clock field keep full tick precision without
+// requiring 64-bit shader arithmetic on the consumer device.
+struct SolverFeedback {
+    float forceN,torqueNm;
+    uint bodyId,observed;
+    uint2 generation,tick;
+};
+#endif

@@ -1,0 +1,6 @@
+{
+    "screen": {"file":"Scene.slang","stage":"vertex","entry":"screen"},
+    "scene": {"file":"Scene.slang","stage":"fragment","entry":"scene"},
+    "compose": {"file":"Scene.slang","stage":"fragment","entry":"compose"},
+    "filterImage": {"file":"Filter.slang","stage":"compute","entry":"filterImage"}
+}

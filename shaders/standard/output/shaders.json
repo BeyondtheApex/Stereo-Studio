@@ -1,0 +1,6 @@
+{
+  "planeTriangle":{"file":"Compose.slang","entry":"planeTriangle","stage":"vertex"},
+  "displayTriangle":{"file":"Compose.slang","entry":"displayTriangle","stage":"vertex"},
+  "displayPlane":{"file":"Compose.slang","entry":"displayPlane","stage":"fragment"},
+  "displayLayer":{"file":"Compose.slang","entry":"displayLayer","stage":"fragment"}
+}

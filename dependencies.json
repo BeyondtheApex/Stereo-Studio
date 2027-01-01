@@ -1,0 +1,30 @@
+{
+  "px": [
+    "BeyondtheApex/PhysX-Vulkan",
+    "576281bf73d0c1a82733cb1ce2fe909e86f0eb53"
+  ],
+  "json": [
+    "nlohmann/json",
+    "55f93686c01528224f448c19128836e7df245f72"
+  ],
+  "stb": [
+    "nothings/stb",
+    "21866938dc8288aec83f31bb02e655a0d3847cd7"
+  ],
+  "xr": [
+    "KhronosGroup/OpenXR-SDK",
+    "24a1f2b92d212501a2b1b8d30ffd53abf55fcfa8"
+  ],
+  "entt": [
+    "skypjack/entt",
+    "85c6bba014049b5de8fad49d25424df2f1f6a8c1"
+  ],
+  "enki": [
+    "dougbinks/enkiTS",
+    "c947c2c4acfc1af535a28ab0bc9af0081242305c"
+  ],
+  "spsc": [
+    "rigtorp/SPSCQueue",
+    "cd49c7cb430fbb298d981c1793c0d46348c4c9d5"
+  ]
+}

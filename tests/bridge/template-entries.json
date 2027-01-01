@@ -1,0 +1,6 @@
+{
+  "streamVertex": {"file":"../gpu/renderer/Stream.slang","stage":"vertex","entry":"streamVertex"},
+  "streamPixel": {"file":"../gpu/renderer/Stream.slang","stage":"fragment","entry":"streamPixel"},
+  "apply": {"file":"../gpu/renderer/Numbers.slang","stage":"compute","entry":"apply"},
+  "probe": {"file":"../gpu/renderer/Sampling.slang","stage":"fragment","entry":"probe"}
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bistro Paint · 画面对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#131717;--fg:#eeeae0;--quiet:#adb7b4;--border:#34403f;--accent:#f3ce92}
+body{margin:0;color:var(--fg);background:var(--bg);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(95%,1660px);margin:auto;padding:18px 0 32px}
+header,nav,.tools,.foot,.switches,.links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.tools,.foot{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid var(--border)}
+h1{margin:0;font:italic 600 30px/1 Georgia,serif}
+h1 span{font:400 14px system-ui;color:var(--quiet);margin-left:14px}
+button,a{color:inherit;font:inherit;cursor:pointer}
+button{border:none;border-radius:5px;padding:6px 14px;background:none;color:var(--quiet)}
+button:hover{color:white;background:#2b3333}
+button[aria-pressed=true]{background:#394846;color:#fff7ec}
+button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav{gap:4px}
+nav button[aria-pressed=true]{color:#232723;background:var(--accent)}
+.tools{margin:12px 0}
+.tools span,.quiet{color:var(--quiet);font-size:13px}
+.switches{gap:4px}
+.switches>span{margin-right:6px}
+.stage{--pos:50%;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;width:100%;
+  max-width:calc(134vh - 96px);margin:auto;background:#080c0d;touch-action:none;cursor:ew-resize;user-select:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:var(--origin,50% 50%);transform:scale(var(--zoom,1))}
+.before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.pin{position:absolute;inset:0 auto 0 var(--pos);width:2px;transform:translateX(-1px);background:#fff9ec;box-shadow:0 0 4px #0009}
+.pin:after{content:"‹  ›";white-space:pre;text-align:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ color:#28332d;background:#fff9ec;font:700 18px/38px system-ui;width:38px;height:38px;border-radius:50%;box-shadow:0 1px 12px #0005}
+.badge{position:absolute;top:14px;background:#0c1111cc;padding:5px 11px;border-radius:4px;font-size:13px;pointer-events:none}
+#lName{left:14px} #rName{right:14px}
+.foot{margin:12px 0 20px}
+a{text-underline-offset:4px;text-decoration-color:#737f78}
+a:hover{color:var(--accent);text-decoration-color:currentColor}
+.links{gap:16px}
+.score{display:grid;grid-template-columns:minmax(240px,1fr) 1.6fr;gap:5%;align-items:center;padding:20px 0;border-block:1px solid var(--border)}
+h2{font-weight:500;margin:0 0 6px;font-size:17px}
+p{margin:5px 0}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{font-weight:400;padding:4px 6px;border-bottom:1px solid #2a3332}
+th{color:var(--quiet);font-size:13px}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{color:var(--accent);border-bottom:0}
+footer{margin-top:15px}
+@media(max-width:780px){main{width:96%}header{gap:16px}h1{font-size:24px}header,nav,.tools,.switches{justify-content:center}
+ button{font-size:13px;padding:6px 10px}.foot{justify-content:center}.badge{font-size:11px;top:8px}.score{display:block}.score table{margin-top:10px}
+ #lName{left:8px}#rName{right:8px}.links{font-size:13px}.pin:after{font-size:14px;line-height:26px;width:26px;height:26px}}
+</style>
+<main>
+<header>
+  <h1>Bistro Paint<span>画面对照</span></h1>
+  <nav id="shots" aria-label="选择机位"></nav>
+</header>
+<div class="tools">
+  <div class="switches" id="modes">
+    <span>左侧图像</span>
+    <button data-mode="reference" aria-pressed="true">参考图</button>
+    <button data-mode="stock" aria-pressed="false">原版 Bistro</button>
+  </div>
+  <div class="switches">
+    <button data-pos="100">只看左图</button><button data-pos="50">分屏</button><button data-pos="0">只看实渲</button>
+    <button id="zoom" aria-pressed="false">局部放大</button>
+    <button id="full">全屏</button>
+  </div>
+</div>
+<div class="stage" id="stage" role="slider" tabindex="0" aria-label="左右对照片比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+  <img id="right" alt="Bistro Paint 原始渲染">
+  <div class="before"><img id="left" alt="参考图或原版"></div>
+  <span class="badge" id="lName">参考图</span><span class="badge" id="rName">Bistro Paint</span>
+  <div class="pin"></div>
+</div>
+<div class="foot">
+  <span class="quiet" id="hint">拖动分界线或按 ← → 比较，双击放大细节</span>
+  <div class="links">
+    <a id="source" target="_blank">参考原图</a><a id="native" target="_blank">原版抓帧</a>
+    <a id="render" target="_blank">实渲原图</a><a href="comparison.png" target="_blank">三列总览</a>
+  </div>
+</div>
+<section class="score">
+  <div>
+    <h2 id="title">色彩测量</h2>
+    <p class="quiet">明度 L* 和彩度 C* 取各自原图所有像素的中位数。按 96 × 54 分区平均颜色，再计算各区与参考图的平均 ΔE76，越小越接近。参考图经过模型重绘，物体形状和光影位置也会影响色差。</p>
+  </div>
+  <table>
+    <thead><tr><th>图像</th><th>L*</th><th>C*</th><th>平均 ΔE76</th></tr></thead><tbody id="rows"></tbody>
+  </table>
+</section>
+<footer class="links quiet"><a href="measurements.json" target="_blank">完整数据</a><a href="credits.txt" target="_blank">场景来源与授权</a><!--MOVIE--></footer>
+</main>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+const stage=$('stage'), names={reference:'参考图',stock:'原版 Bistro',paint:'Bistro Paint'}
+let camera='counter',mode='reference',pos=50,zoom=false
+function divide(percent) {
+  pos=Math.max(0,Math.min(100,percent))
+  stage.style.setProperty('--pos',pos+'%')
+  stage.setAttribute('aria-valuenow',Math.round(pos))
+  $('lName').hidden=pos<18
+  $('rName').hidden=pos>82
+  document.querySelector('.pin').hidden=pos===0||pos===100
+  for(const b of document.querySelectorAll('[data-pos]')) b.setAttribute('aria-pressed',+b.dataset.pos===pos)
+}
+function magnify(on,x=50,y=50) {
+  zoom=on
+  stage.style.setProperty('--zoom',on?2:1)
+  stage.style.setProperty('--origin',x+'% '+y+'%')
+  $('zoom').setAttribute('aria-pressed',on)
+  $('zoom').textContent=on?'恢复全图':'局部放大'
+  $('hint').textContent=on?'按住 Shift 拖动查看其他位置，双击恢复全图':'拖动分界线或按 ← → 比较，双击放大细节'
+}
+function update() {
+  const d=data.cameras[camera],images=d.images
+  $('right').src=$('render').href=images.paint.file
+  $('left').src=images[mode].file
+  $('source').href=images.reference.file
+  $('native').href=images.stock.file
+  $('lName').textContent=names[mode]
+  for(const b of $('shots').children) b.setAttribute('aria-pressed',b.dataset.shot===camera)
+  for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',b.dataset.mode===mode)
+  $('title').textContent=d.title+'   ·   '+d.renderSize.join(' × ')
+  $('rows').replaceChildren()
+  for(const key of ['stock','reference','paint']){
+    const row=$('rows').insertRow(),m=images[key]
+    for(const value of [names[key],m.L[1].toFixed(2),m.C[1].toFixed(2),m.meanDeltaE76?.toFixed(2)??'—'])
+      row.insertCell().textContent=value
+  }
+}
+for(const [key,d] of Object.entries(data.cameras)){
+  const b=document.createElement('button')
+  b.dataset.shot=key
+  b.textContent=d.title
+  b.onclick=()=>{camera=key;magnify(false);update()}
+  $('shots').append(b)
+}
+for(const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>{mode=b.dataset.mode;update();if(!pos)divide(50)}
+for(const b of document.querySelectorAll('[data-pos]')) b.onclick=()=>divide(+b.dataset.pos)
+const point=e=>{
+  const r=stage.getBoundingClientRect()
+  return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height].map(x=>Math.max(0,Math.min(100,x)))
+}
+function drag(e) {
+  const [x,y]=point(e)
+  if(zoom&&e.shiftKey)magnify(true,x,y)
+  else divide(x)
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)}
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)}
+stage.ondblclick=e=>{magnify(!zoom,...point(e));divide(50)}
+stage.onkeydown=e=>{
+  if(e.key==='ArrowLeft') divide(pos-2)
+  else if(e.key==='ArrowRight') divide(pos+2)
+  else if(e.key==='Home') divide(0)
+  else if(e.key==='End') divide(100)
+  else return
+  e.preventDefault()
+}
+$('zoom').onclick=()=>magnify(!zoom)
+$('full').hidden=!document.fullscreenEnabled
+$('full').onclick=async()=>{
+  if(!document.fullscreenElement)await stage.requestFullscreen()
+  else await document.exitFullscreen()
+}
+update()
+divide(50)
+</script>
+</html>

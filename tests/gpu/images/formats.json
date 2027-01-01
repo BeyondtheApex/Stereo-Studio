@@ -1,0 +1,9 @@
+{
+  "screen": {"file":"../renderer/Shapes.slang","stage":"vertex","entry":"screen"},
+  "fields": {"file":"Formats.slang","stage":"compute","entry":"fields"},
+  "radiance": {"file":"Formats.slang","stage":"fragment","entry":"radiance"},
+  "decodeBlocks": {"file":"Formats.slang","stage":"compute","entry":"decodeBlocks"},
+  "decodeLevels": {"file":"Formats.slang","stage":"compute","entry":"decodeLevels"},
+  "velocity": {"file":"Formats.slang","stage":"fragment","entry":"velocity"},
+  "resolve": {"file":"Formats.slang","stage":"fragment","entry":"resolve"}
+}

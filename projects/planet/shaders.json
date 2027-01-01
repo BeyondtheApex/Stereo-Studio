@@ -1,0 +1,18 @@
+{
+  "energize": {"file":"Scatter.slang","stage":"compute","entry":"energize"},
+  "scatterLight": {"file":"Scatter.slang","stage":"compute","entry":"scatterLight"},
+  "illuminate": {"file":"Weather.slang","stage":"compute","entry":"illuminate"},
+  "integrate": {"file":"Sky.slang","stage":"compute","entry":"integrate"},
+  "visibility": {"file":"Rig.slang","stage":"compute","entry":"visibility"},
+  "droplet": {"file":"Rain.slang","stage":"vertex","entry":"droplet"},
+  "precipitate": {"file":"Rain.slang","stage":"fragment","entry":"precipitate"},
+  "projectBead": {"file":"Film.slang","stage":"vertex","entry":"projectBead"},
+  "depositWater": {"file":"Film.slang","stage":"fragment","entry":"depositWater"},
+  "project": {"file":"Rig.slang","stage":"vertex","entry":"project"},
+  "surface": {"file":"Rig.slang","stage":"fragment","entry":"surface"},
+  "binLights": {"file":"Bin.slang","stage":"compute","entry":"binLights"},
+  "compose": {"file":"Lighting.slang","stage":"compute","entry":"compose","queries":true},
+  "accumulate": {"file":"Resolve.slang","stage":"compute","entry":"accumulate"},
+  "bloom": {"file":"Display.slang","stage":"compute","entry":"bloom"},
+  "finish": {"file":"Display.slang","stage":"compute","entry":"finish"}
+}

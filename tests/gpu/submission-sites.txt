@@ -1,0 +1,88 @@
+| `src/capture/Capture.cpp` | `submit wait*2 join submit*5` | 摄影队列。精确输出可等空位，编码线程等事件，退出时 join。不持 Vulkan 队列锁。 |
+| `src/capture/Capture.hpp` | `submit` | 摄影提交声明，调用不会直接提交 Vulkan。 |
+| `src/capture/Formats.cpp` | `wait_until` | 仅保留可取消的写盘速率限制。行块写出顺序由编码计划约束，工作者不再等待前一块。 |
+| `src/capture/Sequence.cpp` | `wait*2 submit wait*2 submit*2` | 序列编码的工作通知、满队列策略和退出排空。只用编码队列互斥。 |
+| `src/capture/Sequence.hpp` | `submit` | 序列写入声明，不提交 GPU。 |
+| `src/dynamics/Dynamics.cpp` | `PxCreateVulkanDeformableSurface PxUploadVulkanSurfaceData PxCreateVulkanPBDParticleSystem PxCreateVulkanParticleBuffer vkCreateFence PxSubmitVulkan vkWaitForFences vkDestroyFence PxGetVulkanSurfaceBuffer vkDestroyFence` | 冷启动。表面初始状态交给 SDK，PBD 临时数据经 PxSubmitVulkan 入队。Fence 在队列锁外确认，失败时保留到设备回收。 |
+| `src/dynamics/Dynamics.hpp` | `PxGetVulkanDevice` | 从 SDK 借用物理设备的描述，不提交或等待。 |
+| `src/bridge/scene/CaptureReadback.hpp` | `wait*2 submit` | 异步摄影读回槽。精确模式可等空槽，清理等待在用回调，提交交给相机。无队列锁。 |
+| `src/gpu/TimestampLayout.hpp` | `vkGetQueryPoolResults*2` | 主程序与独立图只在完成点退役后读活跃时间戳。单视图连续读取。多视图按逻辑点逐个取值，跳过相邻保留位，全部成功才发布，不等待未写入的间隔。 |
+| `src/gpu/compute/Pipeline.cpp` | `query` | 同名 query 读取图的加速结构绑定，不做主机完成等待。 |
+| `src/bridge/scene/DeferredOutput.cpp` | `acquire` | 延迟输出申请读回槽。满载行为由现有读回策略定义。 |
+| `src/gpu/Device.cpp` | `vkGetDeviceQueue*2 vkCreateSemaphore*2 submit queueMutex vkQueueSubmit2 wait*4 drain vkDeviceWaitIdle queueMutex*2 drain vkDestroySemaphore*2 submit wait finish` | 多个输出的二值信号和图依赖在锁外合并。图形提交、外部槽的验重和成功提交后的归还点在同一把锁内。按需启用计算队列的独立时间线，设备终止排空后分别销毁。窗口独立管理图像与呈现回执。 |
+| `src/gpu/Device.hpp` | `queueMutex*2 submit wait drain immediate immediateFor*2` | 设备互斥及提交入口声明。生产者同句柄时共用图形锁，独立时用对应锁。立即上传保留源、目标和命令的归属。 |
+| `src/gpu/DriverCall.hpp` | `queueMutex queueCall driverWait` | queueCall 持图形锁，driverWait 不持锁。两者都在释放互斥后记日志。 |
+| `src/bridge/scene/ExposurePass.cpp` | `submit*2` | 曝光结果送入相机队列，不额外提交 Vulkan。 |
+| `src/bridge/scene/ExposurePass.hpp` | `submit` | 曝光提交声明。 |
+| `src/bridge/scene/graph/OutputAdapters.inl` | `drain acquire wait` | 仅强制目标重配排空。获取由目标回调负责。停用一个目标在帧界对其最后一个读者用零超时检查，保留未退役的所有者。 |
+| `src/gpu/graph/RayScene.cpp` | `acquire vkGetQueryPoolResults acquire` | 读写加速结构时登记资源。压缩前在构建完成后读取 BLAS 大小，查询不设置等待标志。 |
+| `src/bridge/RecordInputs.hpp` | `acquire` | 外部缓冲独占槽只轮询一次。未完成、跳号及已归还版本不向图提交等待。 |
+| `src/gpu/graph/Commands.cpp` | `device.finish submit wait` | 图生产者按槽复用主命令缓冲，只向所属设备队列提交。显式退休共享该队列已确认的完成前缀，缓存未覆盖时用零超时轮询一次。在途的槽继续保留，析构等待未完成的提交，非终止错误由设备继续持有。 |
+| `src/gpu/graph/Resources.cpp` | `drain wait drain device.finish query wait` | 外部申请结束前等 CPU 所有者释放。销毁等待相应帧点，读者查询只读计数器，复用先零超时检查。均不持队列锁。 |
+| `src/gpu/graph/Sync.cpp` | `join*2` | 同名 join 合并相邻转换范围。只改 CPU 计划。 |
+| `src/bridge/scene/graph/ViewBuild.inl` | `immediate drain` | 视图重建需要立即初始化布局，替换已提交的图时回收旧帧槽。窗口协商另见适配器。 |
+| `src/bridge/scene/graph/ViewPasses.inl` | `acquire` | 截图请求占用读回槽。实时模式槽满时不等待相机释放。 |
+| `src/bridge/SharedInputs.cpp` | `sleep_for` | 只在无活动图的启动阶段等待初始句柄包。每 2 ms 重试，5 秒仍未就绪则拒绝。没有持有队列锁或发出 GPU 等待。运行中只领取后台已备好的描述和句柄。 |
+| `src/gpu/interop/SharedBuffer.cpp` | `vkDestroySemaphore*2 vkCreateSemaphore PFN_vkImportSemaphoreWin32HandleKHR` | 冷态创建一对时间线。消费端永久导入可用与归还信号，发布与归还由实际读者的同一次提交绑定。原生句柄在导入调用后关闭，最后一个租约释放本地引用。 |
+| `src/bridge/PhysicsDevice.hpp` | `queueMutex producerMutex` | 传递实际物理队列对应的互斥对象，连同诊断选项交给物理设备所有者。 |
+| `src/bridge/scene/graph/SkinChange.inl` | `submit` | 更新在前序绘制之后提交到同一条图形队列。旧缓冲、上传源与临时命令保留到上传完成点。新一轮编辑与退出先确认这次提交。 |
+| `src/bridge/scene/graph/SkinReserve.inl` | `query` | 蒙皮上传点覆盖同一队列上的旧读者。通常随帧退休移交旧页。无新绘制而连续换拓扑时查询该点，不完成就留到后续轮询。工作池满时保留交接对象。仅停机时在帧任务之外等工作池，未退休的设备资源留在渲染器所有者内。 |
+| `src/bridge/scene/SceneRenderer.cpp` | `drain wait pending.get submit wait*2 submit*2 drain wait vk.finish*2 drain*2 submit wait drain wait drain` | 材质校验读取候选图的 `unique_ptr`，同名 `pending.get` 不会等待。复用、重载和退出等待帧与最后的读者。相机按前缀做零超时确认，查询不加 WAIT。端点相关的获取、放弃及呈现交由宿主处理。 |
+| `src/gpu/Timeline.hpp` | `vkGetSemaphoreCounterValue wait vkWaitSemaphores` | 共享的借用完成点。query 只看当前值，wait 指定单值和超时。调用时不持队列锁，不拥有信号寿命。 |
+| `src/gpu/UploadBatch.hpp` | `immediateFor` | 静态资产上传批次。每批提交一次，再在图形锁外等一次完成点，失败转移所有者。 |
+| `src/host/Outputs.cpp` | `pollRetirement*2` | 可选窗口重配前和异步停用时轮询自身的完成凭据。宿主退出可以等待全部页面。 |
+| `src/host/RenderProgram.cpp` | `wait SDL_Delay*2 acquire SDL_Delay` | 按每个脉冲最后的时间线点限时回收。离屏单图允许两帧在途。必需窗口不可绘制时退避 5 ms，投影帧或成组获取暂不可用时退避 1 ms，未提交的投影由帧作用域释放。只在完成后读取计时和显式导出。 |
+| `src/host/bindings/Physics.cpp` | `simulate acquire` | `simulate()` 只检查世界是否声明求解。端口与行布局校验完成后，激活时才取得一次设备上下文。按固定步发布姿态，渲染读者沿用提交完成点。 |
+| `src/host/RenderReload.cpp` | `wait_for` | 仅启用渲染器热重载时建立文件读取线程，最长每 75 ms 观察一次依赖。条件等待释放邮箱锁，成功交接和停止可唤醒。帧循环用非阻塞方式取候选，拒绝或取消时继续先前世代。 |
+| `src/host/Targets.cpp` | `query acquire` | 预先检查本端点的页面完成点，未完成时可选窗口跳过。按适配器取得图像，在成功提交后归还收据，异常或未提交的图像按获取协议退回。 |
+| `src/host/Window.cpp` | `vkDestroySemaphore submit vkDestroyFence vkDestroySemaphore vkCreateFence vkCreateSemaphore driverWait vkWaitForFences vkResetFences wait vk.finish vkCreateSemaphore pollRetirement wait pollRetirement driverWait vkAcquireNextImageKHR queueCall vkQueuePresentKHR` | 获取图像不持队列锁，放弃获取时提交一次等待。呈现持图形锁，复用与换链在锁外按页检查呈现 Fence。可选端点对获取、页面和换链前的时间线使用超时 0。驱动呈现调用本身可能阻塞。失败退役先确认证据，再释放读者。 |
+| `src/host/Window.hpp` | `pollRetirement` | 非阻塞窗口退役的公开入口，仅查询呈现 Fence 和已提交的最后一点。 |
+| `src/runtime/solver/SolverStep.cpp` | `acquire` | 首个逻辑步前检查所有者、端口和步长。仅 CPU 后端可在此取得空设备上下文，无图形队列或帧间等待。 |
+| `src/physics/Physics.cpp` | `queueMutex*3 acquire` | 宿主按需申请求解上下文。将设备借出的队列锁转换为成对的 lock 和 unlock 服务，保留失败提交的退役票据，模块卸载前完成清理。 |
+| `src/physics/PhysxSolver.cpp` | `lockQueue unlockQueue PxCreateVulkanContextFromDeviceWithAllocator PxGetVulkanDeviceCapabilities PxResetVulkanComputeStatistics PxSetVulkanComputeStatisticsEnabled PxCreateVulkanScene PxGetVulkanSceneContext PxGetVulkanComputeStatistics*2 simulate*2 fetchResults simulate*3 join pending.get join*2 PxCopyVulkanComputeIntervals PxGetVulkanComputeStatistics*2` | 独立传入分配回调，DeviceOwner 通过宿主回调逐次加队列锁，释放后记日志。fetchResults 在仿真侧等待，替换与销毁汇合旧世界。诊断按提交序号复制 SDK 已完成的设备时间对，未命中记缺口，不对 GPU 补等。 |
+| `src/physics/Physics.hpp` | `queueMutex` | 借用设备必须把队列与互斥成对交付。此处只声明契约。 |
+| `src/physics/PhysicsBuffers.cpp` | `vkCreateSemaphore*2 vkCreateFence PxSubmitVulkanRigidDynamicWrite query vkGetFenceStatus wait vkWaitForFences vkResetFences PxSubmitVulkan2 PxSubmitVulkan PxGetVulkanD6JointData PxReadVulkanSceneBatch vkGetQueryPoolResults PxGetVulkanRigidDynamicData vkResetFences PxSubmitVulkan vkWaitForFences wait vkDestroySemaphore*2 vkDestroyFence` | Direct 批次在最后写入后发时间线信号。主机交互读等待批次栅栏，纯设备姿态按完成点异步回收。加载、独立复制和异常前缀另记，计时读取不等待。 |
+| `src/physics/SceneReuse.hpp` | `PxBeginVulkanSceneReuse PxEndVulkanSceneReuse` | 同一物理设备、同一世界的场景重建窗口。合入复用池前，先确认上一世代的读者和未完成复制。 |
+| `src/renderer/Command.cpp` | `acquire` | 帧槽退役后只在当前录制器内分配或复用描述符集合。没有交换链获取或队列等待。 |
+| `src/gpu/interop/ExternalMemory.cpp` | `vkDestroySemaphore PFN_vkImportSemaphoreWin32HandleKHR vkCreateSemaphore vkGetSemaphoreCounterValue` | 每个外部队列实例在准备时导入交出和归还两条时间线，检查初值为零。最后一个持有者退役后销毁。导入和检查均在提交锁外。 |
+| `src/renderer/Executor.cpp` | `query*3 submit*2 wait device.finish wait` | 先查加速结构绑定，再轮询图像、缓冲与外部加速结构版本。普通批次提交一次，外部路径委托 SubmitSet 并保存部分提交点。析构时在锁外等待最后一点，外部路径限两秒且还需模块确认退役，失败则随设备保留。队列可用性查询使用零超时。 |
+| `src/renderer/modules/PassSet.cpp` | `wait` | 实例被新图复用时，只对未确认退役的旧槽执行零超时查询。超时则本次不录制。 |
+| `src/renderer/modules/SubmitSet.cpp` | `submit*5` | 包含模块调用和函数定义。每组在 Vulkan 前段提交交出资源，释放队列锁后调用模块，下一组或尾段在 GPU 等待有效归还值。失败时只等待可确认的回执并提交归还命令。回执不明或归还失败时隔离整组，禁止发布。 |
+| `src/renderer/modules/SubmitSet.hpp` | `submit` | 外部队列分组提交入口的声明。 |
+| `src/runtime/Compute.cpp` | `submit*2 vkGetQueryPoolResults gpu.finish wait submit` | 独立计算按批提交，复用槽时等点，退役后查询时间戳。退出对剩余槽调用 finish。 |
+| `src/runtime/control/Pipe.cpp` | `WaitForMultipleObjects GetOverlappedResult CancelIoEx GetOverlappedResult join WaitForSingleObject PeekNamedPipe` | IPC 工作线程等待连接、字节或停止事件，取消后回收异步请求，等待回执时检测断开。只在关闭端点时由宿主唤醒并回收线程。 |
+| `src/runtime/jobs/Background.hpp` | `wait_for wait result.get` | 常规路径零时限探测后取结果。`SkinReserve::shutdown` 在销毁借用设备前取消预分配，并在任务外等待分配和退役完成。此等待只允许出现在关闭路径。 |
+| `src/runtime/jobs/Enki.hpp` | `submit WaitforTask WaitforAllAndShutdown submit*2` | enkiTS 提交、按优先级汇合及关闭线程池，均为 CPU 依赖。 |
+| `src/runtime/jobs/Executor.hpp` | `submit*2` | 向任务后端派发有界后台工作。无设备队列提交。 |
+| `src/runtime/jobs/ProgramReload.hpp` | `sleep_for wait_for*2 wait` | 后台读取线程重试文件占用、等待新修订或取消。首次交接未就绪时每 2 ms 重试，条件等待释放唤醒互斥量，回调期间不持邮箱或队列锁。新修订与停止可打断等待，旧世界仍展示。 |
+| `src/runtime/MeshAudit.hpp` | `query*2` | 同名 query 做网格相交测试，非 Vulkan 查询。 |
+| `src/runtime/Metrics.hpp` | `join*2 acquire join*2` | 仅启用指标文件时建立写入端。工作线程等待待写数据，前台只尝试入队。退出或异常析构时汇合，拒绝把缺行或写入失败的采样当作完整结果。 |
+| `src/runtime/native/Runtime.cpp` | `acquire join` | 原生观察者专用交付线程在无数据时取信号量。普通展示仅尝试写入定长 SPSC 并发布。停用时通知、退役和 join，完成后释放实例与模块。 |
+| `src/runtime/Player.cpp` | `SDL_DelayPrecise sleep_for SDL_Delay submit simulate` | 冷态检查读取世界的求解需求，核对声明的服务端口。显示节拍及失焦退避仅在前台入口。每个已取得的桌面或 XR 帧必须提交一次，终点动作沿用本次目标与预测。帧准备及录制由任务图提交。 |
+| `src/runtime/Presentation.hpp` | `simulate*2` | 固定步调用写者并接收已发布数据。实时任务只选取完成版本，不等待新求解。 |
+| `src/runtime/RealtimeSimulation.hpp` | `acquire try_acquire_until wait join query wait` | 独立写者等待输入信号或截止时间，入场等初始版本，发布先查后限时等设备点，退出 join。展示选择不会在交接锁内等 GPU。 |
+| `src/runtime/Session.hpp` | `acquire simulate submit simulate` | 世界激活时按需获取求解服务，无物理场景不创建求解上下文。录制与预计算走原生计划。回绕时只对确定性世界补完旧代尚未经过的固定步，实时世界停止写者后选已发布的版本。 |
+| `src/runtime/StageAudit.hpp` | `query` | 同名 query 做几何相交检查。 |
+| `src/runtime/Submission.hpp` | `simulate` | 只有预计算任务可提前推进独立写者。上传和录制由同一张任务图连接，在所属线程运行。 |
+| `src/runtime/World.hpp` | `simulate` | 此处 simulate 仅根据配置判断是否需要模拟。 |
+| `src/xr/XrHost.cpp` | `driverWait xrWaitFrame queueCall xrBeginFrame queueCall xrAcquireSwapchainImage driverWait xrWaitSwapchainImage immediate queueCall xrReleaseSwapchainImage queueCall xrEndFrame vk->finish` | 帧和图像等待不持队列锁。开始帧、获取、释放、结束帧按图形锁序列化。放弃时修复布局，归还前记录本设备提交点。销毁会话只确认该点，发生未知失败时随设备延后释放。 |
+| `px/vulkan/ComputePass.cpp` | `vkDestroyFence vkCreateFence vkResetFences ctx.submit waitForSubmission*2 vkGetQueryPoolResults` | 计算提交重用专有 Fence。入队由 Context 持锁，返回后等信号，再尝试读取时间戳。初始化和清理管理 Fence。 |
+| `px/vulkan/Context.cpp` | `vkResetFences vkDestroyFence PFN_vkQueueSubmit2 vkGetDeviceQueue QueueGuard vkQueueSubmit QueueGuard submit2` | 上下文缓存与加载 Submit2 指针。两种提交共用 QueueGuard，仅驱动提交在保护区。缓存中的 Fence 回收独立。 |
+| `px/vulkan/Context.h` | `QueueGuard*6 lockQueue QueueGuard unlockQueue PFN_vkQueueSubmit2` | QueueGuard 声明和构造析构。借入设备使用外部互斥，独立设备用 SDK 互斥。 |
+| `px/vulkan/SceneArticulationRead.cpp` | `wait` | 关节读回，槽复用前等待相关读请求。 |
+| `px/vulkan/SceneArticulations.cpp` | `wait waitForState` | 关节读写切换，进入下一阶段前确认写入和更新。 |
+| `px/vulkan/SceneArticulationUpdate.cpp` | `wait*3 waitForState wait*3 pollRetirement*3 wait pollRetirement wait` | 关节状态更新的槽轮转、轮询和析构确认，转交 SceneReadPass。 |
+| `px/vulkan/SceneArticulationUpdate.h` | `waitForState` | 声明关节更新的状态等待。 |
+| `px/vulkan/SceneArticulationWrite.cpp` | `wait*2` | 关节写入复用 SceneReadPass 的等待协议。 |
+| `px/vulkan/SceneArticulationWrite.h` | `pollRetirement wait` | 关节写入声明等待与非阻塞回收检查。 |
+| `px/vulkan/SceneContactRead.cpp` | `wait*2` | 接触读取的销毁或同步消费等待。 |
+| `px/vulkan/SceneContactRead.h` | `wait*2` | 接触读槽汇合。等待归属读请求。 |
+| `px/vulkan/SceneD6Read.cpp` | `wait` | D6 关节报告同步取回。 |
+| `px/vulkan/SceneD6Read.h` | `wait*2` | D6 报告的在途请求确认。 |
+| `px/vulkan/SceneDynamics.cpp` | `wait*11` | SDK 动态场景各读写阶段的 CPU 汇合及存储复用检查。底层提交与 Fence 等待另记，不能把这些包装层相加。 |
+| `px/vulkan/SceneRead.cpp` | `wait*2 waitForSubmission wait vkResetFences ctx.submit wait` | 阻塞的场景合读或仅刚体、异步刚体与独立读取共用队列所有者。可在一个批次中等待生产者、执行前后命令、发布调用方时间线，栅栏仍归 SDK。 |
+| `px/vulkan/SceneRead.h` | `wait*2 pollRetirement vkGetFenceStatus wait*2 pollRetirement wait pollRetirement wait pollRetirement*3 wait*6` | 读请求、轮转和历史槽退役。轮询只查询 Fence 状态，等待读者走明确的完成路径。 |
+| `px/vulkan/SceneSDF.cpp` | `wait*3` | 距离场处理的读写切换和资源清理。 |
+| `px/vulkan/SceneWrite.cpp` | `wait*4` | 直接刚体写入的请求复用和完成检查。 |
+| `px/vulkan/SceneWrite.h` | `wait` | 声明直接写入的等待。 |
+| `px/vulkan/SubmissionWait.h` | `waitForSubmission vkWaitForFences vkGetFenceStatus sleep` | 锁外等待 Fence。非终止错误保留原错误，按 1 ms 休眠轮询至成功或设备丢失。该故障恢复无固定时限。 |

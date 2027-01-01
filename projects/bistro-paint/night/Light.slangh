@@ -1,0 +1,76 @@
+#include "Visibility.slangh"
+
+[[vk::binding(17)]] StructuredBuffer<uint4> lampCells;
+
+// Same 128-bit membership mask as the native light grid. Do not loop over
+// all lamps for every pixel of a reflection or a diffuse receiver.
+uint4 nearbyLights(float3 p) {
+    float4 grid=asfloat(lampCells[0]);
+    uint3 dims=lampCells[1].xyz;
+    int3 cell=int3(floor(p*grid.w-grid.xyz));
+    if(any(cell<0) || any(uint3(cell)>=dims)) return 0;
+    return lampCells[2+cell.x+dims.x*(cell.y+dims.y*cell.z)];
+}
+uint takeLight(inout uint4 bits) {
+    uint j=bits.x!=0 ? 0 : (bits.y!=0 ? 1 : (bits.z!=0 ? 2 : 3));
+    uint word=bits[j];
+    bits[j]=word&(word-1);
+    return 32*j+firstbitlow(word);
+}
+
+
+float3 softLamps(float3 p, float3 n, float3 r, float rough, out float3 reflected) {
+    float3 result=0;
+    reflected=0;
+    uint4 mask=nearbyLights(p);
+    [loop] while(any(mask!=0)){
+        uint i=takeLight(mask);
+        float4 point=localLights[2*i];
+        float3 delta=point.xyz-p;
+        float r2=dot(delta,delta);
+        float window=1-r2/(point.w*point.w);
+        if(window<=0)continue;
+        float d=sqrt(max(.0001,r2));
+        float3 l=delta/d;
+        float cosI=saturate((dot(n,l)+.20)/1.20);
+        if(cosI<=0)continue;
+        float visible=lampVisibility(i,-l,d,point.w,cosI);
+        float4 src=localLights[2*i+1];
+        float falloff=src.w*window*window/(.64+r2);
+        float3 tint=src.rgb*float3(1,.81,.57);
+        float3 energy=tint*(falloff*(.038+.962*visible)*(.66+1.05*saturate(l.y)));
+        result+=energy*cosI;
+        // Apparent lamp size, Fresnel and the angular spread of the
+        // reflected lobe determine the highlight on a glossy receiver.
+        float width=.015+.13*rough*rough+.095/(.8+d);
+        float alignment=dot(l,r);
+        float lobe=exp2((alignment-1)/width);
+        float3 specPower=src.rgb*(src.w*visible*window/(.65+r2));
+        reflected+=specPower*lobe*(.18+.82*cosI);
+    }
+    return .153*result/(1+.085*Y(result));
+}
+
+float3 nightSurface(float3 traced, float3 body, float3 f0, float3 n, float3 p, float3 r,
+                    float rough, float gloss, float directness, float contact, float recess, float thin,
+                    float grazing, float purity) {
+    float3 spec;
+    float3 pool=softLamps(p,n,r,rough,spec);
+    float key=Y(pool);
+    float sky=saturate(.5+.5*n.y);
+    float occlusion=(.23+.77*contact)*(1-.80*recess);
+    float3 vault=traced*float3(.71,1.38,2.23);
+    vault+=body*float3(.006,.023,.068)*sky*occlusion*(1-.68*gloss);
+    // Unobstructed, warm area light competes with skylight in the linear
+    // domain. Local highlights keep the colour of the reflecting surface.
+    float3 adapted=lerp(pool,key,.25*smoothstep(.14,.8,purity));
+    float3 diffuse=adapted*body*(.80+.20*directness)*(1-.86*gloss)*(1-.65*recess);
+    vault*=1-.58*smoothstep(.02,.24,key);
+    float3 fresnel=f0+(1-f0)*.64*pow(grazing,4)*(.95-.70*rough);
+    float3 gleam=spec*fresnel*(.37-.245*rough)/(1+.39*Y(spec));
+    float3 radiance=(vault+diffuse+gleam)*(1-.22*recess);
+    float3 c=transportResponse(radiance*(1.26+.42*thin));
+    float y=Y(c);
+    float richness=(1.17+.18*thin)*(1-.18*smoothstep(.43,.91,y));
+    return limitGamut(y,(c-y)*richness);
+}

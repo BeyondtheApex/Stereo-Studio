@@ -1,0 +1,30 @@
+#ifndef STUDIO_STYLE_MATH
+#define STUDIO_STYLE_MATH
+float hash21(float2 p){
+    float3 p3=frac(p.xyx*.1031);
+    p3+=dot(p3,p3.yzx+33.33);return frac((p3.x+p3.y)*p3.z);
+}
+
+// Cosine-weighted fraction of the hemisphere blocked by a sphere.
+// Outside the horizon band the projected cone is exact. For a clipped cone
+// use a rational approximation to the smaller segment. The full projection
+// plus the back-facing segment gives the front-facing integral by symmetry.
+float sphereOcclusion(float3 toCenter,float3 normal,float radius){
+    if(radius<=0.)return 0.;
+    float h=dot(toCenter,normal);
+    if(h<=-radius)return 0.;
+    float inv=rsqrt(max(1.e-16,dot(toCenter,toCenter)));
+    float s=saturate(radius*inv);
+    float c=clamp(h*inv,-1.,1.);
+    float whole=s*s*max(0.,c);
+    if(h>=radius)return whole;
+    float q=sqrt(saturate(1.-s*s));
+    float u=saturate(abs(c)/max(1.e-10,s));
+    float edge=1.-u;
+    float d=q*(1.27323954+.08295495*q);
+    float bend=(.505-.84*q)+(.228-q*(.41+.72*q))*u*u*u;
+    float den=(1.+d)*(edge+d*u*(1.-u*bend));
+    return saturate(whole+.5*s*s*s*edge*edge/max(1.e-7,den));
+}
+float luminance(float3 c){return dot(c,float3(.2126,.7152,.0722));}
+#endif

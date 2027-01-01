@@ -1,0 +1,17 @@
+// A one-texel apron makes bilinear sampling continuous at face boundaries.
+static const uint faceSide=34;
+static const uint faceArea=faceSide*faceSide;
+float3 cubeRay(uint face, float2 uv) {
+    float s=(face&1u)!=0 ? -1. : 1.;
+    return normalize(face<2 ? float3(s,uv) : (face<4 ? float3(uv.x,s,uv.y) : float3(uv,s)));
+}
+uint cubeTexel(float3 d, out float2 fraction) {
+    float3 a=abs(d);
+    uint axis=a.x>=max(a.y,a.z) ? 0 : (a.y>=a.z ? 1 : 2);
+    uint face=2*axis+(d[axis]<0 ? 1 : 0);
+    float2 uv=(axis==0 ? d.yz : (axis==1 ? d.xz : d.xy))/max(.00001,a[axis]);
+    float2 st=.5+(uv+1)*(.5*(faceSide-2));
+    uint2 base=uint2(st);
+    fraction=st-base;
+    return face*faceArea+base.y*faceSide+base.x;
+}

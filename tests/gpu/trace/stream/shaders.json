@@ -1,0 +1,42 @@
+{
+  "$include": [
+    "../../../../shaders/standard/shaders.json",
+    "../../../../shaders/standard/indexed/shaders.json",
+    "../../../../shaders/standard/visibility/shaders.json"
+  ],
+  "screen": {
+    "file": "../../renderer/Shapes.slang",
+    "entry": "screen",
+    "stage": "vertex"
+  },
+  "inspectTile": {
+    "file": "Tiles.slang",
+    "entry": "inspectTile",
+    "stage": "compute"
+  },
+  "queryTile": {
+    "file": "Tiles.slang",
+    "entry": "queryTile",
+    "stage": "fragment"
+  },
+  "traceTile": {
+    "file": "Tiles.slang",
+    "entry": "traceTile",
+    "stage": "raygeneration"
+  },
+  "missTile": {
+    "file": "Tiles.slang",
+    "entry": "missTile",
+    "stage": "miss"
+  },
+  "hitTile": {
+    "file": "Tiles.slang",
+    "entry": "hitTile",
+    "stage": "closesthit"
+  },
+  "resolveTile": {
+    "file": "Tiles.slang",
+    "entry": "resolveTile",
+    "stage": "fragment"
+  }
+}

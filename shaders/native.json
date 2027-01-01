@@ -1,0 +1,6 @@
+{
+  "skinPressure": {"file":"skin.slang","entry":"skin","stage":"compute","defines":["STUDIO_PRESSURE"]},
+  "shadowCutoutVertex": {"file":"shadowCutout.slang","entry":"shadowCutoutVertex","stage":"vertex"},
+  "shadowCutoutDepth": {"file":"shadowCutout.slang","entry":"shadowCutoutDepth","stage":"fragment"},
+  "integrateExposure": {"file":"exposure.slang","entry":"integrateExposure","stage":"compute","updates":["accumulated"]}
+}

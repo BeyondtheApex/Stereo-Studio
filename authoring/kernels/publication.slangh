@@ -1,0 +1,19 @@
+#ifndef STUDIO_PUBLICATION
+// A producer supplies a read-only byte view and four words in the same push
+// block as the app's parameters. "slot" is the actual descriptor index.
+// The status word may be absent. Its offset is relative to the descriptor.
+#define STUDIO_PUBLICATION_ARGS(slot) \
+    uint studioInput##slot##Offset; uint studioInput##slot##Stride; \
+    uint studioInput##slot##Count; uint studioInput##slot##Status;
+#define STUDIO_PUBLICATION(slot, name) \
+    [[vk::binding(slot, 0)]] ByteAddressBuffer name; \
+    uint name##Count() { \
+        if (args.studioInput##slot##Status != 0xffffffffu) { \
+            if (name.Load(args.studioInput##slot##Status) != 0u) return 0u; \
+        } \
+        return args.studioInput##slot##Count; \
+    } \
+    uint name##Address(uint row) { \
+        return args.studioInput##slot##Offset + row*args.studioInput##slot##Stride; \
+    }
+#endif

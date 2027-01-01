@@ -1,0 +1,5 @@
+{
+  "$include":["../../../shaders/standard/output/shaders.json"],
+  "layerVertex":{"file":"Surface.slang","stage":"vertex","entry":"layerVertex"},
+  "layerColor":{"file":"Surface.slang","stage":"fragment","entry":"layerColor"}
+}

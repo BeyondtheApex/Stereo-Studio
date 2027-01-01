@@ -1,0 +1,4 @@
+{
+  "lower":{"file":"Indices.slang","stage":"compute","indexed":true,"entry":"probe","defines":["LOWER"]},
+  "probe":{"file":"Indices.slang","stage":"compute","indexed":true,"entry":"probe"}
+}

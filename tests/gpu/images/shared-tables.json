@@ -1,0 +1,7 @@
+{
+  "runtimeVertex":{"file":"SharedTables.slang","stage":"vertex","entry":"span","indexed":true},
+  "runtimeFragment":{"file":"SharedTables.slang","stage":"fragment","entry":"combine","indexed":true},
+  "fixedVertex":{"file":"SharedTables.slang","stage":"vertex","entry":"span","indexed":true,"defines":["FIXED"]},
+  "fixedFragment":{"file":"SharedTables.slang","stage":"fragment","entry":"combine","indexed":true,"defines":["FIXED"]},
+  "higherBinding":{"file":"SharedTables.slang","stage":"fragment","entry":"higherBinding"}
+}

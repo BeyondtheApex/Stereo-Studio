@@ -1,0 +1,17 @@
+// Coordinates are relative to the active burst. Axes follow the wind-sheared
+// discharge, its transverse direction and the local vertical, respectively.
+float3 burstSpan(){
+    float radius=frame[24].w;
+    return float3(4.8*radius,3.6*radius,clamp(2.5*radius,10.,22.));
+}
+float3 burstPosition(float3 uvw){
+    float3 a=(uvw-.5)*burstSpan();
+    float2 u=frame[31].xy;
+    float2 xz=a.x*u+a.y*float2(-u.y,u.x);
+    return frame[24].xyz+float3(xz.x,a.z,xz.y);
+}
+float3 burstUV(float3 p){
+    float3 delta=p-frame[24].xyz;
+    float2 u=frame[31].xy;
+    return .5+float3(dot(delta.xz,u),dot(delta.xz,float2(-u.y,u.x)),delta.y)/burstSpan();
+}

@@ -1,0 +1,12 @@
+# Opt-in renderer consumer. The SDK and its DLLs live outside the repository.
+add_executable(bistro host.cpp)
+target_link_libraries(bistro PRIVATE studio_renderer studio_json)
+set_target_properties(bistro PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${AppBin}")
+if(FSR_KIT)
+  add_library(bistro_fsr4 SHARED fsr_submit.cpp)
+  target_compile_features(bistro_fsr4 PRIVATE cxx_std_20)
+  target_compile_definitions(bistro_fsr4 PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _WINDOWS)
+  target_include_directories(bistro_fsr4 PRIVATE "${src}/renderer" "${FSR_KIT}")
+  target_link_libraries(bistro_fsr4 PRIVATE Vulkan::Headers d3d12 dxgi)
+  set_target_properties(bistro_fsr4 PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${AppBin}")
+endif()

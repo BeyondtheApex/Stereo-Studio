@@ -1,0 +1,30 @@
+{
+  "$include": [
+    "shaders.json"
+  ],
+  "attributes": {
+    "file": "Deferred.slang",
+    "stage": "fragment",
+    "entry": "attributes"
+  },
+  "directShade": {
+    "file": "Deferred.slang",
+    "stage": "fragment",
+    "entry": "directShade"
+  },
+  "resolveLighting": {
+    "file": "Deferred.slang",
+    "stage": "fragment",
+    "entry": "resolveLighting"
+  },
+  "emissiveShade": {
+    "file": "Deferred.slang",
+    "stage": "fragment",
+    "entry": "emissiveShade"
+  },
+  "probePanorama": {
+    "file": "Deferred.slang",
+    "stage": "fragment",
+    "entry": "probePanorama"
+  }
+}

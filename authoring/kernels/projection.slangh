@@ -1,0 +1,10 @@
+#ifndef STUDIO_VIEW
+// A descriptor can include alignment padding. The final four columns are
+// the view-projection matrix for this recording, in column-major order.
+#define STUDIO_VIEW(slot, name) \
+    [[vk::binding(slot, 0)]] StructuredBuffer<float4> name; \
+    float4x4 name##VP() { \
+        uint n, stride; name.GetDimensions(n, stride); \
+        return transpose(float4x4(name[n-4u], name[n-3u], name[n-2u], name[n-1u])); \
+    }
+#endif

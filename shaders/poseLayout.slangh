@@ -1,0 +1,10 @@
+#ifndef STUDIO_POSE_LAYOUT
+#define STUDIO_POSE_LAYOUT
+// Packed PhysX presentation ABI, in bytes. Shader inputs are raw buffer
+// views. PhysicsBuffers.hpp verifies this contract against the linked SDK.
+#define STUDIO_POSE_STRIDE   28
+#define STUDIO_POSE_XYZ      16
+#define STUDIO_POSE_STATUS   56
+#define STUDIO_POSE_VELOCITY 64
+#define STUDIO_POSE_EXTRA    112
+#endif

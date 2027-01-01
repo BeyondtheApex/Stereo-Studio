@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bistro · 渲染验证与性能报告</title>
+<style>
+:root{color-scheme:dark;--base:#111515;--panel:#191e1d;--line:#37413e;--ink:#f1eee5;--muted:#a5b3ad;--mint:#a1e5c4;--gold:#edb780;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:var(--base);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(95%,1550px);margin:auto}
+header,.row,.tools,nav,.strip,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+header{border-bottom:1px solid var(--line);justify-content:space-between;padding:17px 0;font-size:14px}
+nav{gap:23px}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+nav a{color:var(--muted)}
+mark{background:none;color:var(--mint)}
+small,.hint,figcaption{font-size:13px;color:var(--muted);line-height:1.7}
+header b,.eyebrow,.mono,code{font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.13em}
+h1,h2,h3,p,figure{margin:0}
+h1{font:normal clamp(52px,6vw,94px)/1 Georgia,serif;letter-spacing:-.045em}
+h2{font-weight:550;font-size:clamp(22px,2vw,31px);line-height:1.35;letter-spacing:.02em}
+h3{font-size:17px;font-weight:550}
+.hero{display:flex;justify-content:space-between;gap:22px;align-items:center;padding:33px 0 25px;flex-wrap:wrap}
+.hero p{color:var(--muted);font-size:16px;margin-top:7px}
+.hero .row{gap:clamp(22px,3vw,56px)}
+.value{font:34px/1.25 var(--mono);letter-spacing:-.035em;white-space:nowrap}
+.value small{font-size:14px;letter-spacing:0;margin-left:6px}
+.block{padding:32px 0;border-top:1px solid var(--line);margin-top:28px}
+.title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+.title span{margin-right:14px}
+button,select{appearance:auto;color:var(--ink);font:inherit;font-size:14px;border:1px solid var(--line);background:#1b2220;padding:8px 13px;border-radius:5px;cursor:pointer;transition:background .15s}
+button:hover,select:hover{background:#2c3935}
+button[aria-pressed=true]{color:#11251e;background:var(--mint);border-color:var(--mint);font-weight:650}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button:disabled{color:#77817d;cursor:default}
+.tools{justify-content:space-between;margin:0 0 16px;gap:10px}
+.strip{gap:5px}
+#selector{min-height:42px}
+#selector select{max-width:100%}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,23%);align-items:start;gap:20px}
+#viewer{background:#0a0a09;position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;--split:50%}
+#viewer:fullscreen{width:100vw;height:100vh;display:grid;align-content:center}
+#stage{position:relative;aspect-ratio:16/9;width:100%;margin:auto}
+#viewer:fullscreen #stage{max-width:177.778vh}
+#stage img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none}
+#imgA{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#stage input{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0;margin:0;z-index:3;touch-action:pan-y}
+#stage:focus-within{outline:2px solid var(--mint);outline-offset:-2px}
+#seam{position:absolute;height:100%;border-left:2px solid white;left:var(--split);pointer-events:none;filter:drop-shadow(0 0 4px #0009)}
+#seam::after{content:"◀  ▶";font:12px/38px "Segoe UI Symbol",sans-serif;color:#18241f;position:absolute;text-align:center;top:50%;left:-1px;transform:translate(-50%,-50%);background:#fff;border-radius:50%;width:38px}
+.tag{position:absolute;top:15px;padding:5px 11px;background:#080e0dda;color:white;font-size:13px;letter-spacing:.03em;border-radius:3px}
+#labelA{left:15px}#labelB{right:15px}
+#viewer.solo #imgA,#viewer.solo #labelA,#viewer.solo input,#viewer.solo #seam{display:none}
+#viewer.solo #labelB{left:15px;right:auto}
+.viewerfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px}
+.viewerfoot a,.viewerfoot button{font-size:13px}
+#inspector{border-top:2px solid var(--gold);padding:14px 0}
+#inspector h2{margin:3px 0 8px}
+#inspector p{margin:11px 0 16px}
+.pair{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:12px;padding:10px 0;color:var(--muted);font-size:14px}
+.pair b{font:17px var(--mono);color:var(--ink);white-space:nowrap}
+#shots{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 0}
+#shots button{display:block;position:relative;padding:0;overflow:hidden;background:#131818;text-align:left;border:2px solid transparent;border-radius:3px}
+#shots button[aria-pressed=true]{border-color:var(--mint)}
+#shots button img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block;transition:opacity .2s}
+#shots button[aria-pressed=false] img{opacity:.62}
+#shots button:hover img{opacity:1}
+#shots span{position:absolute;inset:auto 0 0;padding:17px 10px 6px;color:#fff;background:linear-gradient(transparent,#000c);font-size:14px}
+#shots b{font:12px var(--mono);margin-right:8px}
+.panel{background:var(--panel);border:1px solid #2c3632;border-radius:6px;padding:clamp(12px,1.6vw,23px);min-width:0}
+.table{overflow-x:auto;margin:13px 0 15px}
+table{border-collapse:collapse;width:100%;text-align:right;font:14px/1.45 var(--mono);white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:1px}
+td:last-child,th:last-child{padding-right:1px}
+td:first-child{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink)}
+th{color:var(--muted);font:normal 13px "Microsoft YaHei",sans-serif}
+tr:hover td{background:#a1e5c409}
+td.accent{color:var(--mint)}
+td.warn{color:var(--gold)}
+.chart{position:relative;margin:14px 0}
+canvas{width:100%;height:255px;display:block;touch-action:pan-y;cursor:crosshair}
+.legend{justify-content:space-between;color:var(--muted);font-size:13px}
+#cursor{color:var(--mint);font:14px var(--mono)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.cols p+p,#notes p+p{margin-top:12px}
+details{border-bottom:1px solid var(--line);padding:13px 0}
+summary{font-weight:550;cursor:pointer}
+details p{margin:12px 0}
+code{white-space:normal;overflow-wrap:anywhere;color:var(--mint)}
+video{width:100%;background:#080a09;aspect-ratio:16/9;display:block;margin:10px 0}
+#movies:empty{display:none}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;padding:25px 0 42px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:1080px){.workspace{grid-template-columns:1fr}#inspector{padding:12px 0}#inspector .pair{display:inline-flex;gap:8px;margin-right:18px}#inspector p{margin:6px 0}.cols{grid-template-columns:1fr}.hero{padding-top:24px}.hero .value{font-size:26px}}
+@media(max-width:610px){body{font-size:14px}main,header,footer{width:92%}header{gap:8px}nav{gap:13px}.strip{gap:4px}button,select{font-size:13px;padding:7px 9px}#shots{gap:4px}#shots button img{aspect-ratio:1/1}#shots span{font-size:12px;padding:15px 5px 3px}#shots b{display:none}.tag{top:6px;font-size:11px;padding:3px 6px}#labelA{left:6px}#labelB{right:6px}.hero .value{font-size:23px}.hero .row{gap:15px}.hero p{font-size:14px}.value small{font-size:11px}#seam::after{line-height:30px;width:30px}.block{padding:24px 0;margin:15px 0}.pair b{font-size:15px}canvas{height:205px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><b><mark>▰</mark> &nbsp;STUDIO &nbsp; / &nbsp; RENDER VALIDATION</b>
+<nav><a href="#viewerTop">画面对照</a><a href="#perf">性能</a><a href="#opt">优化</a><a href="#temporal">时域与双目</a><a href="#evidence">证据</a></nav></header>
+<main>
+<div class="hero"><div><h1>Bistro</h1><p>延迟渲染 · Ray Query · FSR 4.1.2 &nbsp; / &nbsp; <span id="adapter"></span></p></div>
+<div class="row" id="hero"></div></div>
+<section id="viewerTop" aria-label="画面对照">
+<div class="tools"><div id="tools" class="strip"></div><div id="selector" class="strip"></div></div>
+<div class="workspace"><div>
+<figure id="viewer"><div id="stage">
+<img id="imgB" alt="右侧图像"><img id="imgA" alt="左侧图像">
+<div class="tag" id="labelA"></div><div class="tag" id="labelB"></div><div id="seam"></div>
+<input id="wipe" type="range" min="0" max="100" step=".1" value="50" aria-label="拖动或按左右键移动分界线">
+</div></figure>
+<div class="viewerfoot"><small id="caption"></small><div class="strip"><a id="openA" target="_blank">左图 ↗</a> &nbsp; <a id="openB" target="_blank">右图 ↗</a> &nbsp; <button id="full">全屏</button></div></div>
+<div id="shots"></div>
+</div><aside id="inspector" aria-live="polite"></aside></div>
+</section>
+<section id="perf" class="block">
+<div class="title"><h2><span class="eyebrow">01</span>整帧性能</h2><small>每眼输出 1920 × 1080 &nbsp; · &nbsp; 120 帧预热 + 1,800 帧采样</small></div>
+<div id="overall" class="table"></div>
+<details class="panel"><summary>反序复测与轮次波动</summary>
+<p class="hint">单独启动四个进程，顺序与上表相反。保留首次测量作主表，复测的逐帧 CSV 可从模式名打开。负差值代表复测耗时较低。</p>
+<div id="repeats" class="table"></div></details>
+<p class="hint">吞吐取连续提交间隔均值的倒数。GPU 为整帧起止时间戳，包含跨队列依赖。双目按一对视图计一帧。正式计时关闭读回、验证、显存查询和分段时间戳。</p>
+<div class="panel" style="margin-top:19px">
+<div class="tools"><div id="modes" class="strip"></div><select id="series" aria-label="时间序列"><option value="gpu">GPU 整帧</option><option value="interval">提交间隔</option><option value="cpu">CPU 主动提交</option></select></div>
+<div class="legend"><span id="cursor"></span><span id="budget"></span></div>
+<div class="chart"><canvas id="plot" tabindex="0" aria-label="逐帧耗时曲线，按左右键逐帧查看"></canvas></div>
+<div class="legend"><span id="maxima"></span><div id="downloads"></div></div>
+</div>
+<div class="cols">
+<div class="panel"><h3>耗时分布 &nbsp; <small>ms</small></h3><div id="latency" class="table"></div><div id="thresholds" class="table"></div><p class="hint">CPU 主动提交包含参数写入、历史发布和命令提交。CPU 等待包含前序帧退休与查询。队列可以重叠，双眼 D3D12 时长之和不能再加到整帧时间上。</p></div>
+<div class="panel"><h3>启动与资源</h3><div id="memory"></div><p class="hint" style="margin-top:12px">驱动局部堆和 VMA 数据来自独立的 121 帧采样。图资源、共享资源、分配器与驱动统计口径有重叠。进程首次运行也可能命中磁盘缓存。</p></div>
+</div>
+<div class="panel" style="margin-top:18px"><div class="tools"><h3>各 Pass 耗时 &nbsp; <small>ms</small></h3><a id="passesFile">分段 CSV ↗</a></div><div class="table" id="passes"></div><p class="hint">使用相同参数流另跑一轮。Vulkan 区间包含必要的屏障和命令，跨 API 交接区间不单列为 FSR 算法耗时。外部时间来自 D3D12 队列自身的时间戳。</p></div>
+</section>
+<section class="block" id="opt">
+<div class="title"><h2><span class="eyebrow">02</span>优化与代价</h2><small>绝对差值单位为毫秒，正值表示节省时间</small></div>
+<div class="cols">
+<div class="panel"><h3>项目优化 &nbsp; <small>原生单目 · GPU</small></h3><div id="changes" class="table"></div><p class="hint">同一计划按关、开、开、关交替执行。每轮 90 帧预热后 900 帧走完整条路线。画面差异取正式路线五个移动位置的 RGB 平均绝对误差。</p></div>
+<div class="panel"><h3>底层优化 &nbsp; <small>双目几何 · CPU</small></h3><div id="engine" class="table"></div><p class="hint" id="engineNote"></p></div>
+</div>
+<div class="cols">
+<div id="gridResults" class="panel" hidden><h3>主表面光源筛选 &nbsp; <small>交替复测 · GPU 均值</small></h3>
+<div id="gridTable" class="table"></div><p class="hint">比较 8 × 8 像素工作组筛灯与世界网格。每眼分辨率固定，关、开、开、关各 900 帧，光照 Pass 单独重跑 1,800 帧。变化像素为 13 个路线位置的总数。二次命中始终使用世界网格。</p></div>
+<div class="panel"><h3>单项开关 &nbsp; <small>FSR 单目 · GPU 均值</small></h3><div id="costs" class="table"></div><p class="hint">60 帧预热后用 480 帧遍历全程。开关可能改变其他 Pass 的负载，例如禁用反射会同时改变交错采样。单对读数只用于定位，不作独立加速承诺。</p></div>
+<div class="panel"><h3>几何与主射线审计</h3><div id="coverage" class="table"></div><p class="hint">提交量按视锥剔除后的索引命令求和。可见量为每像素最近命中的实例与三角形编号去重，排除贴花与透射层。深度通过率包含共同背景及相对误差低于 0.2% 的命中。遮罩的光栅导数与射线 mip 0 可能不同。</p><div id="fieldInfo"></div></div>
+</div>
+</section>
+<section class="block" id="temporal">
+<div class="title"><h2><span class="eyebrow">03</span>时域与双目</h2><small>60 Hz 参数流 · 64 mm 瞳距 · 同步双层数组</small></div>
+<div id="movies" class="cols"></div>
+<div class="cols"><div class="panel"><h3>静止与移动</h3><div id="stability" class="table"></div><p class="hint">静止取露台最后 24 帧。过门取第 824–847 帧，帧差包含真实运动。定格对照在同一位置重新累积 128 帧，开启全分辨率双分量采样并关闭局部阴影复用和光滑反射抽样。</p><div id="denoiser"></div></div>
+<div class="panel"><h3>跨眼重投影</h3><div id="stereo" class="table"></div><p class="hint">在两眼深度一致且视差大于一个像素的区域，用左眼深度预测右眼位置。对齐误差取亮度绝对差。这里验证双目渲染和历史隔离，未接头显、追踪或合成器。</p><div id="clearance"></div></div></div>
+</section>
+<section class="block" id="evidence">
+<div class="title"><h2><span class="eyebrow">04</span>证据与范围</h2><div class="strip"><a href="measurements.json">测量数据 ↗</a> &nbsp; <a href="comparison.jpg">五机位拼图 ↗</a> &nbsp; <a href="layers.jpg">分层拼图 ↗</a></div></div>
+<div class="table" id="valid"></div>
+<details open><summary>外部 FSR 与抖动标定</summary><div id="provider"></div></details>
+<details><summary>参考图、色彩与误差定义</summary><div id="notes"><p>Blender Cycles 独立建立材质节点并从同机位输出线性 EXR。共用几何、实例变换、BC7 解码纹理、太阳和局部灯光，所以不能以此排除双方共有的导入误差。最多 144 spp，使用自适应采样和降噪。薄窗与瓶体使用不同传输模型，光栅透明、反射与间接光仍有近似。</p><p>固定曝光 4.8，同一暗角、暗部曲线、ACES 拟合与 sRGB 转换。主对照保留实时 Bloom，另有双边无 Bloom 的统计。MAE 按 RGB 通道计算，取值 0–255，SSIM 用显示亮度，11×11 高斯窗。静帧到第 96 帧，算法关闭图使用相同机位和帧编号。</p><p>日光方向和能量由项目设定。96 个点光外另加 4 个可关闭的吧台灯。Specular-Glossiness 使用 RGB F0，金属度分层在此类材质上只作诊断。场景静态、镜头运动，未验证动态几何、嵌套介质和焦散。</p></div><div class="table" id="compareTable"></div></details>
+<details><summary>设备、源码与包指纹</summary><div id="meta"></div></details>
+</section>
+</main>
+<footer><a href="credits.txt">Amazon Lumberyard Bistro · NVIDIA ORCA · Niagara glTF · AMD 授权与来源 ↗</a><a href="#viewerTop">回到画面对照 ↑</a></footer>
+<script>
+'use strict'
+const d=/*MEASUREMENTS*/null
+const $=id=>document.getElementById(id)
+const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—'
+const whole=v=>v.toLocaleString('zh-CN')
+const percent=v=>fmt(v*100,2)+'%'
+const mem=n=>fmt(n/1048576,1)+' MiB'
+const mean=a=>a.reduce((p,q)=>p+q,0)/a.length
+const entries=Object.entries
+const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const link=(path,title)=>'<a href="'+path+'" target="_blank" rel="noopener">'+title+' ↗</a>'
+function table(id,head,body,accent=-1){
+    $(id).innerHTML='<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+        body.map(r=>'<tr>'+r.map((x,i)=>'<td class="'+(i===accent?'accent':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const pairs=a=>a.map(([name,x])=>'<div class="pair">'+name+'<b>'+x+'</b></div>').join('')
+const modes={native:'原生单目',fsr:'FSR 单目',stereo:'原生双目','stereo-fsr':'FSR 双目'}
+const shots={street:'外街',terrace:'露台',counter:'吧台',window:'窗边',shelf:'酒架'}
+const features={cull:'视锥剔除',normal:'法线贴图',ibl:'环境光照',sunShadow:'太阳遮挡',local:'局部灯光',
+    gi:'漫反射 GI',reflection:'光追反射',denoise:'时空降噪',glass:'玻璃合成',temporal:'TAA 与抖动',bloom:'Bloom',
+    soft:'太阳软阴影',localShadow:'局部光阴影',decal:'贴花',mask:'Alpha 遮罩',hitLights:'命中点局部光',
+    grid:'主表面光源网格',practicals:'吧台补光',film:'暗部曲线',adaptive:'交错采样',dielectric:'瓶体双界面',
+    reuse:'阴影复用',field:'日光探针',weighted:'光滑反射光源抽样'}
+const layers={base:'基础色',normal:'世界法线',depth:'对数深度',metallic:'金属度 / 代理',roughness:'粗糙度',specular:'线性 F0',diffuse:'漫反射系数',transmission:'透射系数',direct_main:'直接光与自发光',noisy_main:'GI 原始样本',glossy_main:'反射原始样本',spatial_main:'滤波后光照',moments_main:'光照二阶矩',extra_main:'阴影缓存',composite_main:'玻璃合成',reactive_main:'反应遮罩',primary_main:'深度一致区域',hdr_main:'色调映射预览'}
+const layerHints={metallic:'SpecGloss 保留彩色 F0。此图按最高反射率估算金属度，仅作诊断。',depth:'近处亮，远处暗。原始设备深度保存在 32 位浮点文件中。',normal:'八面体编码解码至世界空间，并从 −1…1 映射至 0…1。',transmission:'独立透明表面的系数。合成时还会用不透明深度判断遮挡。',moments_main:'红、绿分别显示漫反射与反射光照的二阶矩平方根。',extra_main:'红色表示历史年龄，绿色表示当前像素命中的缓存灯数。',primary_main:'白色为两种主可见性判断一致，黑色为差异。',reactive_main:'最近玻璃和亮光区域使用较高的反应值。',hdr_main:'线性 HDR 经显示变换预览。原始半精度数据可从下方链接下载。'}
+const tabs={compare:'参考对照',layers:'分层',toggle:'功能开关',motion:'路线',stereo:'双目'}
+const compareOpts={fsr:'原生 / FSR 4',cycles:'原生 / Cycles',fc:'FSR 4 / Cycles',plain:'无 Bloom / Cycles',converged:'吧台 · 1 / 2 次反弹',third:'吧台 · 1 / 3 次反弹'}
+let tab='compare',shot='counter',comparison='fsr',layer='normal',feature='gi',diff=false,route=900,variant='fsr',eye='stereo-fsr',pairFrame='street'
+function buttons(node,choices,active,change){
+    node.replaceChildren()
+    for(const [id,label] of entries(choices)){
+        const b=document.createElement('button')
+        b.textContent=label
+        b.setAttribute('aria-pressed',String(active===id))
+        b.onclick=()=>change(id)
+        node.append(b)
+    }
+}
+function select(node,choices,active,title,change){
+    const el=document.createElement('select')
+    el.setAttribute('aria-label',title)
+    for(const [id,label] of (choices instanceof Map?choices:entries(choices)))el.add(new Option(label,id))
+    el.value=active
+    el.onchange=()=>change(el.value)
+    node.append(el)
+}
+const run=(tag,n=95,key='image')=>'../runs/'+tag+'/'+n+'-'+key+'.png'
+const native=s=>run('native-'+s)
+function show(left,right,labelA,labelB,caption){
+    $('imgB').src=$('openB').href=right
+    $('imgB').alt=$('labelB').textContent=labelB
+    $('viewer').classList.toggle('solo',!left)
+    $('openA').hidden=!left
+    $('openB').textContent=left?'右图 ↗':'原图 ↗'
+    if(left){
+        $('imgA').src=$('openA').href=left
+        $('imgA').alt=$('labelA').textContent=labelA
+    }
+    $('caption').textContent=caption||(left?'拖动分界线，或聚焦后按方向键。':'点击原图查看完整分辨率。')
+}
+function info(kicker,title,text,stats,tail=''){
+    $('inspector').innerHTML='<div class="eyebrow">'+kicker+'</div><h2>'+title+'</h2><p class="hint">'+text+'</p>'+
+        pairs(stats)+(tail?'<p class="hint">'+tail+'</p>':'')
+}
+const setWipe=()=> $('viewer').style.setProperty('--split',$('wipe').value+'%')
+$('wipe').oninput=setWipe
+$('full').onclick=async()=>{
+    if(!document.fullscreenElement)await $('viewer').requestFullscreen()
+    else await document.exitFullscreen()
+}
+function view(){
+    buttons($('tools'),tabs,tab,id=>{tab=id;view()})
+    const bar=$('selector')
+    bar.replaceChildren()
+    const enabled=['compare','layers'].includes(tab)&&!(tab==='compare'&&['converged','third'].includes(comparison))
+    $('shots').hidden=!enabled
+    if(enabled){
+        $('shots').replaceChildren()
+        entries(shots).forEach(([id,label],i)=>{
+            const b=document.createElement('button')
+            b.innerHTML='<img alt="" src="'+native(id)+'"><span><b>0'+(i+1)+'</b>'+label+'</span>'
+            b.setAttribute('aria-pressed',String(id===shot))
+            b.onclick=()=>{shot=id;view()}
+            $('shots').append(b)
+        })
+    }
+    const s=d.shots[shot],name=shots[shot]
+    if(tab==='compare'){
+        select(bar,compareOpts,comparison,'对照方案',v=>{comparison=v;view()})
+        if(comparison==='converged'||comparison==='third'){
+            const target=comparison==='converged'?'native-converged':'third-bounce'
+            const n=target==='third-bounce'?3:2
+            show(native('counter'),run(target),'基线 · 1 次','3 spp · '+n+' 次')
+            info('PATH LENGTH','吧台','右图全分辨率采样，每像素三条漫反射路径。两边均累积 96 帧。',[['基线对 Cycles MAE',fmt(d.shots.counter.native.mae)],['右图对 Cycles MAE',fmt(d.convergence[target].mae)],['右图 SSIM',fmt(d.convergence[target].ssim,4)]])
+            return
+        }
+        const options={fsr:[native(shot),run('fsr-'+shot),'原生 TAA','FSR 4.1.2',s.reconstruction],
+            cycles:[native(shot),shot+'-cycles.png','原生 TAA','Cycles',s.native],
+            fc:[run('fsr-'+shot),shot+'-cycles.png','FSR 4.1.2','Cycles',s.fsr],
+            plain:[shot+'-linear-map.png',shot+'-cycles.png','原生 · 无 Bloom','Cycles',s.preBloom]}
+        const [a,b,la,lb,stat]=options[comparison]
+        show(a,b,la,lb)
+        info('STILL / '+shot,name,comparison==='fsr'?'同机位、同输出尺寸。FSR 从 1280 × 720 重建，原生使用 1920 × 1080 TAA。':'Cycles 独立材质求值。144 spp 上限，同曝光与显示变换。',[
+            ['亮度 SSIM',fmt(stat.ssim,4)],['RGB MAE',fmt(stat.mae)],['PSNR',fmt(stat.psnr)+' dB'],['绝对误差 P95',fmt(stat.p95,0)],
+            ['可见实例',whole(s.visible.visibleInstances)],['可见三角形',whole(s.visible.visibleTriangles)],['深度通过率',percent(s.visible.withinPointTwoPercent)]],
+            link('../reference/ggx/native-'+shot+'.exr','Cycles 线性 EXR')+'<br>'+link('../runs/layers-'+shot+'/95-hdr_main.bin','原生 RGBA16F'))
+    }else if(tab==='layers'){
+        select(bar,layers,layer,'分层',v=>{layer=v;view()})
+        show(native(shot),run('layers-'+shot,95,layer),'最终画面',layers[layer])
+        info('G-BUFFER / '+shot,name,layerHints[layer]||'右图取自独立诊断计划的同一帧。原始数据与显示用 PNG 分开保存。',[
+            ['剔除后实例',whole(s.instances)],['提交三角形',whole(s.submitted)],['几何覆盖',percent(s.coverage)],['HDR 峰值',fmt(s.hdr[1])],
+            ['阴影复用像素',percent(s.cache.fraction)],['省去的阴影查询',whole(s.cache.hits)]],link('../runs/layers-'+shot+'/95-metrics.json','分层记录'))
+    }else if(tab==='toggle'){
+        select(bar,features,feature,'功能',v=>{feature=v;view()})
+        const b=document.createElement('button')
+        b.textContent='差值 ×4'
+        b.setAttribute('aria-pressed',String(diff))
+        b.onclick=()=>{diff=!diff;view()}
+        bar.append(b)
+        const x=d.toggles[feature]
+        show(diff?null:native(x.camera),diff?'diff-'+feature+'.png':run('off-'+feature),'默认开启',diff?'绝对差 ×4':'关闭 / 对照')
+        info('SWITCH / '+x.camera,features[feature],'固定在'+shots[x.camera]+'。任一通道差值超过 4 即计为变化像素。'+({grid:'关闭后使用工作组包围盒筛灯，二次射线仍用世界网格。',adaptive:'关闭后同时追踪漫反射和高光。',weighted:'关闭后光滑反射恢复逐灯测试。',temporal:'关闭时同时去掉抖动。',film:'只切换暗部曲线，保留 ACES 拟合。',denoise:'本项保留最终 TAA，下方时域测试单独排除它。'}[feature]||''),[
+            ['RGB MAE',fmt(x.mae,3)],['最大差值',x.maximum],['变化像素',whole(x.changedPixels)],['面积比例',percent(x.changed)]],link(run('off-'+feature),'对照原图'))
+    }else if(tab==='motion'){
+        const opts={fsr:'原生 / FSR 4',anchor:'原生 / 定格',fa:'FSR 4 / 定格',reuse:'阴影复用',adaptive:'交错采样',weighted:'光源抽样'}
+        select(bar,opts,variant,'路线对照',v=>{variant=v;if(v!=='fsr'&&!d.motion[route])route=900;view()})
+        const list=variant==='fsr'?d.route:Object.keys(d.motion).map(Number)
+        select(bar,Object.fromEntries(list.map(t=>[t,'帧 '+t+' · '+fmt(t/60)+' s'])),route,'路线时间',v=>{route=Number(v);view()})
+        const left=run((variant==='fa'?'fsr':'native')+'-route',route+120),stat=d.motion[route]
+        const anchor=['anchor','fa'].includes(variant)
+        const right=variant==='fsr'?run('fsr-route',route+120):anchor?run('anchor-'+route,127):run('route-no-'+variant,route+120)
+        show(left,right,variant==='fa'?'FSR 4.1.2':'原生 TAA',anchor?'定格 · 128 帧':variant==='fsr'?'FSR 4.1.2':'关闭对照项')
+        const rows=stat?[['原生对定格 SSIM',fmt(stat.toStationary.native.ssim,4)],['FSR 对定格 SSIM',fmt(stat.toStationary.fsr.ssim,4)],['两图 MAE',fmt(anchor?stat.toStationary[variant==='fa'?'fsr':'native'].mae:stat.deltaToNative[variant].mae,3)]]:[]
+        info('ROUTE / '+route,fmt(route/60)+' 秒','连续镜头从街道进入吧台。定格图用于检查运动误差，与离线 Cycles 参考分列。',rows)
+    }else{
+        select(bar,{stereo:modes.stereo,'stereo-fsr':modes['stereo-fsr']},eye,'双目模式',v=>{eye=v;view()})
+        const movement=d.binocular[eye]
+        const frames=Object.keys(movement).map(t=>[t,'路线帧 '+t+' · '+fmt(t/60)+' s'])
+        select(bar,new Map([['street','外街 · 静帧'],...frames]),pairFrame,'双目位置',v=>{pairFrame=v;view()})
+        const pair=movement[pairFrame]
+        const name=pair?'pair-'+eye:eye+'-street',index=pair?Number(pairFrame)+120:95
+        show(run(name,index,'image_left'),run(name,index,'image_right'),'左眼','右眼')
+        const details=pair?[
+            ['中位视差',fmt(pair.pair.disparity[1])+' px'],['亮度差 · 原始',fmt(pair.pair.unaligned)],
+            ['亮度差 · 对齐',fmt(pair.pair.aligned)],['左眼运动误差 P99',fmt(pair.velocity.left.p99,4)+' px'],
+            ['右眼运动误差 P99',fmt(pair.velocity.right.p99,4)+' px']
+        ]:[['最小净空下界',fmt(d.clearance.marginMeters*100,1)+' cm'],
+            ['切镜首帧最大差',d.resets[eye]['0'].maximum],['恢复后最大差',d.resets[eye]['23'].maximum]]
+        info('MULTIVIEW / 02','双目数组',pair?'用相邻相机姿态和各眼可见深度独立重建运动向量。误差用输入像素计。':'外街同一时刻的两层。几何共用 Multiview，后处理与时域历史按视图 ID 独立管理。',[
+            ['瞳距',fmt(d.clearance.ipdMeters*1000,1)+' mm'],...details],link(run(name,index),'并排原图'))
+    }
+}
+let mode='fsr',focus=0
+const quant=x=>[fmt(x.mean,3),fmt(x.p50,3),fmt(x.p95,3),fmt(x.p99,3),fmt(x.max,3)]
+const head=['均值','P50','P95','P99','最慢']
+const fpsData=entries(d.perf)
+const series=$('series'),canvas=$('plot')
+function plot(){
+    const p=d.perf[mode],key=series.value
+    const vals=key==='gpu'?p.samples.flat():key==='cpu'?p.cpuSamples:p.intervalSamples
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1
+    const ctx=canvas.getContext('2d')
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr)
+    const hi=Math.max(...vals),top=key==='cpu'?Math.ceil(hi*5+.1)/5:Math.max(20,Math.ceil(hi/5)*5)
+    const x=i=>43+i*(w-61)/(vals.length-1),y=ms=>13+(1-ms/top)*(h-40)
+    ctx.font='12px Consolas, monospace'
+    ctx.textAlign='right'
+    for(let i=0;i<=4;i++){
+        const n=top*i/4
+        ctx.fillStyle='#a5b3ad';ctx.fillText(fmt(n,key==='cpu'?2:1),37,y(n)+4)
+        ctx.strokeStyle='#33423c';ctx.beginPath();ctx.moveTo(x(0),y(n));ctx.lineTo(x(vals.length-1),y(n));ctx.stroke()
+    }
+    ctx.textAlign='center'
+    for(let i=0;i<=30;i+=w<540?10:5)ctx.fillText(i+' s',x(i*59.966),h-5)
+    if(key!=='cpu'){
+        ctx.setLineDash([5,4]);ctx.strokeStyle='#edb780';ctx.beginPath()
+        ctx.moveTo(x(0),y(1000/60));ctx.lineTo(x(vals.length-1),y(1000/60));ctx.stroke();ctx.setLineDash([])
+    }
+    ctx.beginPath()
+    vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)))
+    ctx.strokeStyle='#a1e5c4';ctx.lineWidth=1.25;ctx.stroke()
+    ctx.lineTo(x(vals.length-1),y(0));ctx.lineTo(x(0),y(0));ctx.closePath()
+    const fill=ctx.createLinearGradient(0,0,0,h)
+    fill.addColorStop(0,'#a1e5c441');fill.addColorStop(1,'#a1e5c400')
+    ctx.fillStyle=fill;ctx.fill()
+    focus=Math.min(vals.length-1,Math.max(0,focus))
+    ctx.strokeStyle='#e9e8dc';ctx.beginPath();ctx.moveTo(x(focus),y(top));ctx.lineTo(x(focus),y(0));ctx.stroke()
+    ctx.fillStyle='#edf0df';ctx.beginPath();ctx.arc(x(focus),y(vals[focus]),3.5,0,Math.PI*2);ctx.fill()
+    $('cursor').textContent='帧 '+focus+'  /  '+fmt(focus/60)+' s  /  '+fmt(vals[focus],3)+' ms'
+    $('budget').textContent=key==='cpu'?'CPU 主动提交，不含等待':'虚线为 60 Hz 预算 · 16.67 ms'
+    const record=p[({gpu:'gpuMs',cpu:'submitMs',interval:'intervalMs'})[key]]
+    $('maxima').textContent='峰值 '+fmt(record.max,3)+' ms · 路线帧 '+record.slowest+' · 提交 '+(record.slowest+p.warmup)
+}
+canvas.addEventListener('pointermove',e=>{focus=Math.round((e.offsetX-43)/(canvas.clientWidth-61)*1799);plot()})
+canvas.addEventListener('keydown',e=>{
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();focus+=e.key==='ArrowRight'?1:-1;plot()}
+})
+series.onchange=()=>{focus=d.perf[mode][({gpu:'gpuMs',cpu:'submitMs',interval:'intervalMs'})[series.value]].slowest;plot()}
+window.addEventListener('resize',plot)
+function performanceView(){
+    buttons($('modes'),modes,mode,k=>{mode=k;performanceView()})
+    const p=d.perf[mode],m=p.memory,ext=m.external
+    $('downloads').innerHTML=link('../runs/perf-'+mode+'/frames.csv','逐帧 CSV')+' &nbsp; '+link(mode+'-overruns.csv','60 Hz 超时记录')
+    $('passesFile').href='../runs/passes-'+mode+'/frames.csv'
+    const latency={gpuMs:'GPU 整帧',submitMs:'CPU 提交',waitMs:'CPU 等待',intervalMs:'提交间隔'}
+    if(p.active.calls)latency.externalMs='FSR 队列合计'
+    table('latency',['项目',...head],entries(latency).map(([k,v])=>[v,...quant(p[k])]),3)
+    table('thresholds',['预算','GPU 超时','提交间隔超时','GPU 通过率'],entries(p.gpuMs.over).map(([hz,count])=>
+        [hz,count,p.intervalMs.over[hz],percent(1-count/p.count)]))
+    $('memory').innerHTML=pairs([
+        ['驱动局部堆峰值',m.gpu.budgetSupported?mem(m.gpu.driverLocal):'无计数器'],['VMA 已分配峰值',mem(m.gpu.vmaUsed)],
+        ['图资源峰值',mem(m.gpu.graphPeak)],['纹理上传',mem(m.textureBytes)],['加速结构 / 暂存',fmt(m.hierarchyBytes/1048576,1)+' / '+mem(m.scratchBytes)],
+        ['外部共享 / 私有',fmt(ext.sharedBytes/1048576,1)+' / '+mem(ext.privateBytes)],
+        ['命令批次 / 帧',p.costs.draws/p.costs.submissions],['计算派发 / 帧',p.costs.dispatches/p.costs.submissions],
+        ['设备 / 管线创建',fmt(m.deviceMs,1)+' / '+fmt(m.pipelineMs,1)+' ms'],
+        ['上传 / 加速结构构建',fmt(m.uploadMs,1)+' / '+fmt(m.buildMs,1)+' ms'],['首帧至完成',fmt(m.firstFrameMs)+' ms']
+    ])
+    const rows=entries(p.passes).sort((a,b)=>b[1].mean-a[1].mean)
+    table('passes',['GPU Pass',...head,'峰值所在帧'],rows.map(([name,stat])=>[name,...quant(stat),stat.slowest]),1)
+    series.onchange()
+}
+function summary(){
+    $('adapter').textContent=d.adapter
+    $('hero').innerHTML=[['原生单目',fmt(d.perf.native.fps,1),'FPS'],['FSR 单目',fmt(d.perf.fsr.fps,1),'FPS'],['FSR 双目',fmt(d.perf['stereo-fsr'].fps,1),'对/秒']]
+        .map(([name,v,u])=>'<div><small>'+name+'</small><div class="value">'+v+'<small>'+u+'</small></div></div>').join('')
+    table('overall',['渲染模式','每眼输入','吞吐 FPS','均值 ms','GPU P50','P95','P99','最慢','GPU 超 16.67 ms','CPU 提交 P95'],
+        fpsData.map(([id,p])=>[modes[id],id.includes('fsr')?'1280×720':'1920×1080',fmt(p.fps,1),...quant(p.gpuMs),whole(p.gpuMs.over['60Hz']),fmt(p.submitMs.p95,3)]),2)
+    table('repeats',['渲染模式','复测吞吐','GPU 均值','均值差','P95','P99','最慢','GPU 超 16.67 ms','CPU 提交 P95'],fpsData.map(([id,p])=>{
+        const r=d.repeats[id],g=r.gpuMs
+        return [link('../runs/repeat-'+id+'/frames.csv',modes[id]),fmt(r.fps,1),fmt(g.mean,3),fmt(g.mean-p.gpuMs.mean,3),
+            fmt(g.p95,3),fmt(g.p99,3),fmt(g.max,3),whole(g.over['60Hz']),fmt(r.submitMs.p95,3)]
+    }),3)
+    table('changes',['优化项','关','开','节省','移动 MAE'],entries(d.ab).map(([key,trials])=>{
+        const trial=state=>mean(trials.filter(x=>x.state===state).map(x=>x.gpu.mean))
+        const delta=mean(Object.values(d.motion).map(x=>x.deltaToNative[key].mae))
+        return [features[key],fmt(trial('off'),3),fmt(trial('on'),3),fmt(trial('off')-trial('on'),3),fmt(delta,3)]
+    }),3)
+    if(d.guards&&d.graph){
+        table('engine',['实验','A 均值','B 均值','节省','GPU 差值'],[['检查器复用',d.guards],['大纹理表',d.graph]].map(([title,arr])=>{
+            const x=(v,k)=>mean(arr.filter(t=>t.variant===v).map(t=>t[k].mean))
+            return [title,fmt(x('A','cpu'),3),fmt(x('B','cpu'),3),fmt(x('A','cpu')-x('B','cpu'),3),fmt(x('A','gpu')-x('B','gpu'),3)]
+        }),3)
+        $('engineNote').textContent='960 × 540 双目几何计划，ABBAABBA，8 轮各 1,200 个有效帧。检查器创建 '+d.guards[0].builds+' → '+d.guards[1].builds+'，每轮仍执行 '+whole(d.guards[1].checks)+' 次 GPU 边界检查。'
+    }else $('engineNote').textContent='本轮未附带工程改动前的可执行文件。见独立的底层对比记录。'
+    if(d.grid){
+        $('gridResults').hidden=false
+        table('gridTable',['模式','组筛灯','网格','网格增量','光照增量','变化像素'],entries(d.grid).map(([id,q])=>{
+            const t=v=>mean(q.trials.filter(r=>r.state===v).map(r=>r.gpu.mean))
+            return [modes[id],fmt(t('off'),3),fmt(t('on'),3),fmt(t('on')-t('off'),3),
+                fmt(q.lighting.on.mean-q.lighting.off.mean,3),whole(Object.values(q.diffs).reduce((n,v)=>n+v.changed,0))]
+        }))
+    }
+    table('costs',['项目','开启','关闭','开启增量'],entries(d.costs).map(([k,p])=>[features[k],fmt(p.on.mean,3),fmt(p.off.mean,3),fmt(p.on.mean-p.off.mean,3)]))
+    table('coverage',['机位','提交三角形','可见三角形','深度通过'],entries(d.shots).map(([k,v])=>[shots[k],whole(v.submitted),whole(v.visible.visibleTriangles),percent(v.visible.withinPointTwoPercent)]))
+    $('fieldInfo').innerHTML=pairs([['实例 / 独立网格',whole(d.scene.instances)+' / '+d.scene.meshes],['展开三角形',whole(d.scene.triangles)],
+        ['纹理 / 材质',d.scene.textures+' / '+d.scene.materials],['日光探针 / 存储',whole(d.scene.probes)+' / '+mem(d.field.bytes)],['探针烘焙 GPU 区间，含验证',fmt(d.field.gpu)+' ms']])
+    $('movies').innerHTML=entries(d.movies).map(([k,m])=>'<figure><h3>'+modes[k]+' &nbsp; <small>30 s · 60 fps</small></h3>'+
+        '<video controls playsinline preload="none" poster="'+run(k+'-route',k==='native'?420:1320)+'" src="'+k+'-route.mp4"></video>'+
+        '<figcaption>'+link(k+'-route.mp4','打开影片')+' &nbsp; '+m.frames+' 帧 · '+m.checkpoints+' 个编码前校验点 · 最大 MAE '+fmt(m.maxRawMeanError,4)+'<br>解码后亮度 MAE '+fmt(m.decoded.lumaMAE,3)+' · 平均亮度偏差 '+fmt(m.decoded.bias,3)+'</figcaption></figure>').join('')
+    table('stability',['模式','静止 σ','σ P95','过门帧差','移动 SSIM'],['native','fsr'].map(k=>
+        [modes[k],fmt(d.temporal['still-'+k].std,3),fmt(d.temporal['still-'+k].p95,3),fmt(d.temporal['door-'+k].meanDelta,3),
+        fmt(mean(Object.values(d.motion).map(x=>x.toStationary[k].ssim)),4)]))
+    $('denoiser').innerHTML=pairs([['无最终 TAA · 关闭滤波 MAE',fmt(d.filter.off.mae,3)],['无最终 TAA · 开启滤波 MAE',fmt(d.filter.on.mae,3)]])
+    table('stereo',['模式 / 机位','共同覆盖','中位视差 px','未对齐','对齐后'],entries(d.stereo).flatMap(([k,s])=>s.map((v,i)=>
+        [modes[k]+' · '+(i?'吧台':'露台'),percent(v.coverage),fmt(v.disparity[1]),fmt(v.unaligned),fmt(v.aligned)])))
+    $('clearance').innerHTML=pairs([['路线长度',fmt(d.clearance.lengthMeters)+' m'],['每步最大位移',fmt(d.clearance.maxStepMeters*100,2)+' cm'],
+        ['近裁剪面保守净空下界',fmt(d.clearance.marginMeters*100,2)+' cm']])
+    table('valid',['验证模式','验证帧','Vulkan 错误','Vulkan 警告','FSR 调用','上下文重置','切镜首帧最大差','第 24 帧最大差'],
+        entries(d.validation).map(([k,v])=>[link('../runs/validate-'+k+'/player.log',modes[k]),v.validationFrames,v.errors,v.warnings,v.calls,v.resets,d.resets[k]['0'].maximum,d.resets[k]['23'].maximum]))
+    $('provider').innerHTML='<p>同一适配器的 Vulkan 与 D3D12 队列通过共享资源和 GPU 围栏交接。仅接收 AMD 签名的 4.1.2 提供程序，每眼单独创建历史。</p>'+
+        Object.values(d.provider).flat().map(v=>'<code>'+escapeText(v)+'</code>').join('<br>')+
+        '<p>高频条纹标定中，反向对照和正式抖动的平均绝对误差分别为 '+fmt(d.jitter[1].mae[2],4)+' 与 '+fmt(d.jitter[0].mae[2],4)+'，时域标准差分别为 '+fmt(d.jitter[1].sigma[2],4)+' 与 '+fmt(d.jitter[0].sigma[2],4)+'。此项使用线性 0–1 输入。</p>'
+    table('compareTable',['机位','原生 / Cycles MAE','SSIM','无 Bloom MAE','FSR / Cycles MAE','SSIM','FSR / 原生 SSIM'],entries(d.shots).map(([k,s])=>
+        [shots[k],fmt(s.native.mae),fmt(s.native.ssim,4),fmt(s.preBloom.mae),fmt(s.fsr.mae),fmt(s.fsr.ssim,4),fmt(s.reconstruction.ssim,4)]))
+    $('meta').innerHTML=entries({...d.hardware,adapter:d.adapter,driverVulkan:'0x'+d.driver.toString(16),...d.build,...d.provenance,
+        'FSR pass':d.package.library.sha256,'AMD DLL':d.package.dependencies[0].sha256}).map(([k,v])=>'<p>'+escapeText(k)+'<br><code>'+escapeText(typeof v==='object'?JSON.stringify(v):v)+'</code></p>').join('')
+}
+if(d){
+    summary();view();performanceView()
+    document.documentElement.dataset.ready='true'
+}else{
+    document.querySelector('main').textContent='这是报告模板。请用 bistro.ps1 -Stage report 生成含实测数据的 results/index.html。'
+}
+</script>
+</body>
+</html>

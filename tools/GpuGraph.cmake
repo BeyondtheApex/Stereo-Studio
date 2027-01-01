@@ -1,0 +1,16 @@
+add_library(studio_gpu_graph STATIC
+    "${src}/gpu/graph/Graph.cpp"
+    "${src}/gpu/graph/Sync.cpp")
+target_include_directories(studio_gpu_graph PUBLIC "${src}")
+target_compile_features(studio_gpu_graph PUBLIC cxx_std_23)
+target_compile_definitions(studio_gpu_graph PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+target_link_libraries(studio_gpu_graph PUBLIC Vulkan::Vulkan)
+if(MSVC)
+  target_compile_options(studio_gpu_graph PRIVATE /utf-8 /EHsc /Zc:__cplusplus /permissive-)
+endif()
+add_executable(studio_gpu_check "${src}/../tests/gpu/Contracts.cpp")
+target_link_libraries(studio_gpu_check PRIVATE studio_gpu_graph)
+add_test(NAME studio.gpu.dependencies COMMAND studio_gpu_check)
+add_executable(studio_gpu_ranges "${src}/../tests/gpu/Ranges.cpp")
+target_link_libraries(studio_gpu_ranges PRIVATE studio_gpu_graph)
+add_test(NAME studio.gpu.ranges COMMAND studio_gpu_ranges)

@@ -1,0 +1,19 @@
+#ifndef STUDIO_STANDARD_PANORAMA
+#define STUDIO_STANDARD_PANORAMA
+
+// Equirectangular world radiance. Forward is -Z, right is +X, up is +Y.
+// The caller chooses the descriptor slots and the mip of its filtered data.
+// Repeat across the meridian but never wrap across the poles.
+float3 panoramaRadiance(Texture2D<float4> image,SamplerState source,float3 direction,float lod) {
+    float length2=dot(direction,direction);
+    float3 n=length2>1e-12?direction*rsqrt(length2):float3(0.,0.,-1.);
+    float longitude=dot(n.xz,n.xz)>1e-12?atan2(n.x,-n.z):0.;
+    float2 uv=float2(.5+longitude*.15915494309,acos(clamp(n.y,-1.,1.))*.31830988618);
+    uint width,height,levels;
+    image.GetDimensions(0,width,height,levels);
+    lod=clamp(lod,0.,float(levels-1));
+    float border=.5/float(max(1u,height>>uint(ceil(lod))));
+    uv.y=clamp(uv.y,border,1.-border);
+    return image.SampleLevel(source,uv,lod).rgb;
+}
+#endif

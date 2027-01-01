@@ -1,0 +1,18 @@
+#ifndef STUDIO_STANDARD_RAY_COVERAGE
+#define STUDIO_STANDARD_RAY_COVERAGE
+#include "Records.slangh"
+#include "Coverage.slangh"
+
+// Pass the vertices selected by the actual BLAS range. No assumptions
+// about mesh allocation, descriptor slots, SBT layout or user payloads.
+float2 triangleUV(GeometryVertex a,GeometryVertex b,GeometryVertex c,float2 bary) {
+    return a.uv.xy*(1.-bary.x-bary.y)+b.uv.xy*bary.x+c.uv.xy*bary.y;
+}
+// Rays have no implicit pixel gradients. The caller supplies the footprint
+// via an explicit level (zero for the default single-level surface).
+bool rejectHit(Texture2D<float4> baseMap,SamplerState materialSampler,float2 uv,float level,
+               Parameters material,float4 tint) {
+    float4 texel=baseMap.SampleLevel(materialSampler,uv,level);
+    return belowCutoff(modulateTexel(material.base*tint,texel).a,material.factors.w);
+}
+#endif

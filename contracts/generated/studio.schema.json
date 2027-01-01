@@ -1,0 +1,8434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studio.invalid/contracts.json",
+  "$defs": {
+    "ContractVersion": {
+      "type": "object",
+      "properties": {
+        "major": {
+          "type": "number",
+          "const": 1
+        },
+        "minor": {
+          "type": "number",
+          "const": 0
+        }
+      },
+      "required": [
+        "major",
+        "minor"
+      ],
+      "additionalProperties": false
+    },
+    "ProgramFormat": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "stereo-studio"
+        },
+        "version": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "required": [
+        "format",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "PropertyKey": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": [
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "$ref": "#/$defs/Quaternion"
+            }
+          ]
+        },
+        "ease": {
+          "$ref": "#/$defs/Ease"
+        }
+      },
+      "required": [
+        "t",
+        "value",
+        "ease"
+      ],
+      "additionalProperties": false
+    },
+    "Position": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Coordinate"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Coordinate": {
+      "type": "number",
+      "minimum": -1000,
+      "maximum": 1000
+    },
+    "Quaternion": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RotationComponent"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "x-normalize": {
+        "minLength": 0.00001,
+        "order": "xyzw"
+      }
+    },
+    "RotationComponent": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+    },
+    "Ease": {
+      "type": "string",
+      "enum": [
+        "step",
+        "linear",
+        "smooth",
+        "inQuad",
+        "outQuad",
+        "inOutCubic"
+      ]
+    },
+    "PropertyKeys": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PropertyKey"
+      },
+      "minItems": 1,
+      "maxItems": 65536
+    },
+    "HandKey": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "grip": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t",
+        "position",
+        "grip"
+      ],
+      "additionalProperties": false
+    },
+    "Output": {
+      "type": "object",
+      "properties": {
+        "exr": {
+          "type": "boolean"
+        },
+        "dng": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "exposureEV": {
+          "$ref": "#/$defs/ExposureEV"
+        },
+        "bits": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 12
+            },
+            {
+              "type": "number",
+              "const": 14
+            },
+            {
+              "type": "number",
+              "const": 16
+            }
+          ]
+        },
+        "blackLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65534
+        },
+        "cfa": {
+          "$ref": "#/$defs/Cfa"
+        },
+        "gain": {
+          "$ref": "#/$defs/SensorGain"
+        },
+        "readNoise": {
+          "$ref": "#/$defs/ReadNoise"
+        }
+      },
+      "required": [
+        "exr",
+        "dng",
+        "preview",
+        "exposureEV",
+        "bits",
+        "blackLevel",
+        "cfa",
+        "gain",
+        "readNoise"
+      ],
+      "additionalProperties": false
+    },
+    "ExposureEV": {
+      "type": "number",
+      "minimum": -16,
+      "maximum": 16
+    },
+    "Cfa": {
+      "type": "string",
+      "enum": [
+        "RGGB",
+        "BGGR",
+        "GRBG",
+        "GBRG"
+      ]
+    },
+    "SensorGain": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Gain"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Gain": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 16
+    },
+    "ReadNoise": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 256
+    },
+    "Color": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Power"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Power": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "Camera": {
+      "type": "object",
+      "properties": {
+        "pivot": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            -0.04,
+            1.285,
+            0.04
+          ],
+          "x-field": {
+            "id": 1001,
+            "unit": "m"
+          }
+        },
+        "yaw": {
+          "$ref": "#/$defs/Coordinate",
+          "default": -0.13,
+          "x-field": {
+            "id": 1002,
+            "unit": "rad"
+          }
+        },
+        "pitch": {
+          "type": "number",
+          "default": 0.115,
+          "minimum": -1.54,
+          "maximum": 1.54,
+          "x-field": {
+            "id": 1003,
+            "unit": "rad"
+          }
+        },
+        "distance": {
+          "type": "number",
+          "default": 2.15,
+          "minimum": 0.15,
+          "maximum": 50,
+          "x-field": {
+            "id": 1004,
+            "unit": "m"
+          }
+        },
+        "fov": {
+          "type": "number",
+          "default": 34,
+          "minimum": 10,
+          "maximum": 125,
+          "x-field": {
+            "id": 1005,
+            "unit": "deg"
+          }
+        },
+        "ipd": {
+          "type": "number",
+          "default": 0.064,
+          "minimum": 0,
+          "maximum": 0.12,
+          "x-field": {
+            "id": 1006,
+            "unit": "m"
+          }
+        },
+        "convergence": {
+          "type": "number",
+          "default": 2.12,
+          "minimum": 0.15,
+          "maximum": 50,
+          "x-field": {
+            "id": 1007,
+            "unit": "m"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "camera",
+        "role": false
+      }
+    },
+    "Light": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            -0.56,
+            0.76,
+            0.7
+          ],
+          "x-normalize": {
+            "minLength": 0.00001
+          },
+          "x-field": {
+            "id": 2001
+          }
+        },
+        "color": {
+          "$ref": "#/$defs/Color",
+          "default": [
+            1,
+            0.892,
+            0.785
+          ],
+          "x-field": {
+            "id": 2002
+          }
+        },
+        "sky": {
+          "$ref": "#/$defs/Color",
+          "default": [
+            0.72,
+            0.86,
+            1
+          ],
+          "x-field": {
+            "id": 2003
+          }
+        },
+        "power": {
+          "$ref": "#/$defs/Power",
+          "default": 3.4,
+          "x-field": {
+            "id": 2004
+          }
+        },
+        "ambient": {
+          "$ref": "#/$defs/Power",
+          "default": 0.71,
+          "x-field": {
+            "id": 2005
+          }
+        },
+        "rim": {
+          "$ref": "#/$defs/Power",
+          "default": 1.35,
+          "x-field": {
+            "id": 2006
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "light",
+        "role": false
+      }
+    },
+    "Material": {
+      "type": "object",
+      "properties": {
+        "roughness": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.05,
+          "maximum": 3,
+          "x-field": {
+            "id": 2101
+          }
+        },
+        "skin": {
+          "$ref": "#/$defs/Unit",
+          "default": 0.48,
+          "x-field": {
+            "id": 2102
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "material",
+        "role": false
+      }
+    },
+    "Unit": {
+      "type": "number",
+      "maximum": 1,
+      "minimum": 0
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "pressure": {
+          "$ref": "#/$defs/Unit",
+          "default": 1,
+          "x-field": {
+            "id": 2201
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "contact",
+        "role": false
+      }
+    },
+    "Actor": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number",
+          "default": 1.72,
+          "minimum": 0.25,
+          "maximum": 4,
+          "x-field": {
+            "id": 3001,
+            "unit": "m"
+          }
+        },
+        "trackEyes": {
+          "type": "boolean",
+          "default": false,
+          "x-field": {
+            "id": 3002
+          }
+        },
+        "feet": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "x-field": {
+            "id": 3003,
+            "unit": "m"
+          }
+        },
+        "leftHand": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "x-field": {
+            "id": 3004,
+            "unit": "m"
+          }
+        },
+        "rightHand": {
+          "$ref": "#/$defs/Position",
+          "x-field": {
+            "id": 3005,
+            "unit": "m"
+          }
+        },
+        "lookAt": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "x-field": {
+            "id": 3006,
+            "unit": "m"
+          }
+        },
+        "leftElbow": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "x-field": {
+            "id": 3007,
+            "unit": "m"
+          }
+        },
+        "rightElbow": {
+          "$ref": "#/$defs/Position",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "x-field": {
+            "id": 3008,
+            "unit": "m"
+          }
+        },
+        "leftElbowWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3009
+          }
+        },
+        "rightElbowWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3010
+          }
+        },
+        "reachAssist": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1,
+          "x-field": {
+            "id": 3011
+          }
+        },
+        "reachReserve": {
+          "type": "number",
+          "default": 0.032,
+          "minimum": 0,
+          "maximum": 0.2,
+          "x-field": {
+            "id": 3012,
+            "unit": "m"
+          }
+        },
+        "reachSoftness": {
+          "type": "number",
+          "default": 0.008,
+          "maximum": 0.08,
+          "minimum": 0,
+          "x-field": {
+            "id": 3013,
+            "unit": "m"
+          }
+        },
+        "reachBend": {
+          "type": "number",
+          "default": 0.44,
+          "minimum": 0,
+          "maximum": 1,
+          "x-field": {
+            "id": 3014
+          }
+        },
+        "reachTurn": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1.5,
+          "x-field": {
+            "id": 3015,
+            "unit": "rad"
+          }
+        },
+        "reachShoulder": {
+          "type": "number",
+          "default": 0.28,
+          "minimum": 0,
+          "maximum": 0.7,
+          "x-field": {
+            "id": 3016,
+            "unit": "rad"
+          }
+        },
+        "leftSupination": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3017
+          }
+        },
+        "rightSupination": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3018
+          }
+        },
+        "leftElbowArc": {
+          "$ref": "#/$defs/Coordinate",
+          "x-field": {
+            "id": 3019,
+            "unit": "rad"
+          }
+        },
+        "rightElbowArc": {
+          "$ref": "#/$defs/Coordinate",
+          "x-field": {
+            "id": 3020,
+            "unit": "rad"
+          }
+        },
+        "leftRotation": {
+          "$ref": "#/$defs/Quaternion",
+          "default": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "x-field": {
+            "id": 3021
+          }
+        },
+        "rightRotation": {
+          "$ref": "#/$defs/Quaternion",
+          "default": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "x-field": {
+            "id": 3022
+          }
+        },
+        "leftRotationWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3023
+          }
+        },
+        "rightRotationWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3024
+          }
+        },
+        "grip": {
+          "type": "boolean",
+          "x-field": {
+            "id": 3025
+          }
+        },
+        "leftGripHold": {
+          "type": "boolean",
+          "default": false,
+          "x-field": {
+            "id": 3026
+          }
+        },
+        "yaw": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "x-field": {
+            "id": 3027,
+            "unit": "rad"
+          }
+        },
+        "clipBlend": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3028
+          }
+        },
+        "leftWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3029
+          }
+        },
+        "rightWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3030,
+            "lead": 1
+          }
+        },
+        "rightGrip": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3031,
+            "role": 0.06
+          }
+        },
+        "leftFingerFit": {
+          "$ref": "#/$defs/Unit",
+          "default": 1,
+          "x-field": {
+            "id": 3032
+          }
+        },
+        "rightFingerFit": {
+          "$ref": "#/$defs/Unit",
+          "default": 1,
+          "x-field": {
+            "id": 3033
+          }
+        },
+        "leftGrip": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3034,
+            "lead": 0.03,
+            "role": 0.03
+          }
+        },
+        "lookWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "x-field": {
+            "id": 3035,
+            "lead": 0.46
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "actor",
+        "role": true
+      }
+    },
+    "Prop": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Color",
+          "default": [
+            0.1,
+            0.35,
+            0.43
+          ],
+          "x-field": {
+            "id": 4001
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "prop",
+        "role": false
+      }
+    },
+    "Surface": {
+      "type": "object",
+      "properties": {
+        "padVisible": {
+          "type": "boolean",
+          "default": true,
+          "x-field": {
+            "id": 4101
+          }
+        },
+        "fluidVisible": {
+          "type": "boolean",
+          "default": true,
+          "x-field": {
+            "id": 4102
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "surface",
+        "role": false
+      }
+    },
+    "Style": {
+      "type": "object",
+      "properties": {
+        "exposure": {
+          "type": "number",
+          "default": 0.15,
+          "minimum": -12,
+          "maximum": 12,
+          "x-field": {
+            "id": 5001,
+            "unit": "ev"
+          }
+        },
+        "contrast": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 4,
+          "x-field": {
+            "id": 5002
+          }
+        },
+        "saturation": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 4,
+          "x-field": {
+            "id": 5003
+          }
+        },
+        "temperature": {
+          "type": "number",
+          "default": 0.06,
+          "minimum": -2,
+          "maximum": 2,
+          "x-field": {
+            "id": 5004
+          }
+        },
+        "vignette": {
+          "$ref": "#/$defs/Unit",
+          "default": 0.18,
+          "x-field": {
+            "id": 5005
+          }
+        },
+        "glow": {
+          "type": "number",
+          "default": 0.08,
+          "minimum": 0,
+          "maximum": 4,
+          "x-field": {
+            "id": 5006
+          }
+        },
+        "grain": {
+          "$ref": "#/$defs/Unit",
+          "default": 0.008,
+          "x-field": {
+            "id": 5007
+          }
+        },
+        "focus": {
+          "type": "number",
+          "default": 2.15,
+          "minimum": 0.05,
+          "maximum": 100,
+          "x-field": {
+            "id": 5008,
+            "unit": "m"
+          }
+        },
+        "blur": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 24,
+          "x-field": {
+            "id": 5009
+          }
+        },
+        "history": {
+          "type": "number",
+          "default": 0.12,
+          "minimum": 0,
+          "maximum": 0.95,
+          "x-field": {
+            "id": 5010
+          }
+        },
+        "customStrength": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 2,
+          "x-field": {
+            "id": 5011
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "style",
+        "role": false
+      }
+    },
+    "Capture": {
+      "type": "object",
+      "properties": {
+        "gain": {
+          "$ref": "#/$defs/SensorGain",
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "x-field": {
+            "id": 6001
+          }
+        },
+        "exposureEV": {
+          "$ref": "#/$defs/ExposureEV",
+          "default": 0,
+          "x-field": {
+            "id": 6002,
+            "unit": "ev"
+          }
+        },
+        "noise": {
+          "$ref": "#/$defs/ReadNoise",
+          "default": 0,
+          "x-field": {
+            "id": 6003
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-track": {
+        "prefix": "capture",
+        "role": false
+      }
+    },
+    "FixtureCenter": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FixtureCoordinate"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "FixtureCoordinate": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "FixtureHalf": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FixtureExtent"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "FixtureExtent": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100
+    },
+    "FixturePoint": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FixtureCoordinate"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ShapeSize": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShapeExtent"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ShapeExtent": {
+      "type": "number",
+      "minimum": 0.00001,
+      "maximum": 1000
+    },
+    "TubeRadii": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShapeExtent"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "UnitRotation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UnitAxis"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "UnitAxis": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    },
+    "LoadVector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LoadComponent"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "LoadComponent": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+    },
+    "ContactPressure": {
+      "type": "object",
+      "properties": {
+        "preload": {
+          "type": "number",
+          "default": 0.00138,
+          "maximum": 0.0022,
+          "minimum": 0
+        },
+        "strength": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "HandFixture": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/FixturePoint"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.3
+        },
+        "pressure": {
+          "$ref": "#/$defs/ContactPressure"
+        }
+      },
+      "required": [
+        "at",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "PropFixture": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/FixturePoint"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.5
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        },
+        "finish": {
+          "$ref": "#/$defs/Finish",
+          "default": "matte"
+        }
+      },
+      "required": [
+        "at",
+        "radius",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "Finish": {
+      "type": "string",
+      "enum": [
+        "matte",
+        "wood",
+        "metal",
+        "emissive",
+        "ceramic",
+        "leaf",
+        "inlaid"
+      ]
+    },
+    "TableFixture": {
+      "type": "object",
+      "properties": {
+        "top": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "center": {
+          "$ref": "#/$defs/FixtureCenter"
+        },
+        "half": {
+          "$ref": "#/$defs/FixtureHalf"
+        }
+      },
+      "required": [
+        "top",
+        "center",
+        "half"
+      ],
+      "additionalProperties": false
+    },
+    "SurfaceFixture": {
+      "type": "object",
+      "properties": {
+        "center": {
+          "$ref": "#/$defs/FixtureCenter"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "center",
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "PhysicsInput": {
+      "type": "object",
+      "properties": {
+        "readback": {
+          "$ref": "#/$defs/PhysicsReadback",
+          "default": "auto"
+        },
+        "table": {
+          "$ref": "#/$defs/TableFixture"
+        },
+        "hand": {
+          "$ref": "#/$defs/HandFixture"
+        },
+        "prop": {
+          "$ref": "#/$defs/PropFixture"
+        },
+        "pad": {
+          "$ref": "#/$defs/SurfaceFixture"
+        },
+        "fluid": {
+          "$ref": "#/$defs/SurfaceFixture"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PhysicsReadback": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "host"
+      ]
+    },
+    "WorldLamp": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Position"
+        },
+        "rgb": {
+          "$ref": "#/$defs/Color"
+        },
+        "power": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 100
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        }
+      },
+      "required": [
+        "at",
+        "rgb",
+        "power",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "BodyName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "LightRig": {
+      "type": "object",
+      "properties": {
+        "focus": {
+          "$ref": "#/$defs/FixturePoint"
+        },
+        "halfWidth": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 100
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorldLamp"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "focus",
+        "halfWidth",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "BoxShape": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "box"
+        },
+        "size": {
+          "$ref": "#/$defs/ShapeSize"
+        }
+      },
+      "required": [
+        "kind",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "SphereShape": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "sphere"
+        },
+        "radii": {
+          "$ref": "#/$defs/ShapeSize"
+        },
+        "sides": {
+          "$ref": "#/$defs/ShapeSides"
+        }
+      },
+      "required": [
+        "kind",
+        "radii",
+        "sides"
+      ],
+      "additionalProperties": false
+    },
+    "ShapeSides": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 128
+    },
+    "TubeShape": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "tube"
+        },
+        "end": {
+          "$ref": "#/$defs/Position"
+        },
+        "radii": {
+          "$ref": "#/$defs/TubeRadii"
+        },
+        "sides": {
+          "$ref": "#/$defs/ShapeSides"
+        },
+        "caps": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "end",
+        "radii",
+        "sides",
+        "caps"
+      ],
+      "additionalProperties": false
+    },
+    "MeshShape": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "mesh"
+        },
+        "vertices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Position"
+          },
+          "minItems": 3,
+          "maxItems": 3999999
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 3,
+          "maxItems": 17999997
+        }
+      },
+      "required": [
+        "kind",
+        "vertices",
+        "indices"
+      ],
+      "additionalProperties": false
+    },
+    "WorldPaint": {
+      "type": "object",
+      "properties": {
+        "rgb": {
+          "$ref": "#/$defs/Color"
+        },
+        "finish": {
+          "$ref": "#/$defs/Finish"
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "rgb",
+        "finish",
+        "roughness"
+      ],
+      "additionalProperties": false
+    },
+    "BodyBinding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/BodyNumber"
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        }
+      },
+      "required": [
+        "id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "BodyNumber": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8192
+    },
+    "WorldInstance": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/BodyName"
+        },
+        "center": {
+          "$ref": "#/$defs/Position"
+        },
+        "geometry": {
+          "$ref": "#/$defs/WorldShape"
+        },
+        "paint": {
+          "$ref": "#/$defs/WorldPaint"
+        },
+        "rotation": {
+          "$ref": "#/$defs/UnitRotation"
+        },
+        "when": {
+          "$ref": "#/$defs/VisibilityGate"
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true
+        },
+        "mass": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "grab": {
+          "type": "boolean"
+        },
+        "parent": {
+          "$ref": "#/$defs/BodyBinding"
+        }
+      },
+      "required": [
+        "name",
+        "center",
+        "geometry",
+        "paint"
+      ],
+      "additionalProperties": false
+    },
+    "WorldShape": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BoxShape"
+        },
+        {
+          "$ref": "#/$defs/SphereShape"
+        },
+        {
+          "$ref": "#/$defs/TubeShape"
+        },
+        {
+          "$ref": "#/$defs/MeshShape"
+        }
+      ]
+    },
+    "VisibilityGate": {
+      "type": "string",
+      "enum": [
+        "pad",
+        "dry",
+        "fluid"
+      ]
+    },
+    "ForceInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/BodyNumber"
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        },
+        "start": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "end": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "force": {
+          "$ref": "#/$defs/LoadVector"
+        },
+        "torque": {
+          "$ref": "#/$defs/LoadVector"
+        }
+      },
+      "required": [
+        "id",
+        "body",
+        "start",
+        "end",
+        "force"
+      ],
+      "additionalProperties": false
+    },
+    "DriveSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "DriveKeyInput": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "rotation": {
+          "$ref": "#/$defs/UnitRotation"
+        },
+        "ease": {
+          "$ref": "#/$defs/DriveInterpolation",
+          "default": "smooth"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false
+    },
+    "DriveInterpolation": {
+      "type": "string",
+      "enum": [
+        "smooth",
+        "linear",
+        "step"
+      ]
+    },
+    "DriveInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/BodyNumber"
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        },
+        "start": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "end": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "clock": {
+          "$ref": "#/$defs/DriveClock",
+          "default": "physics"
+        },
+        "frequencyHz": {
+          "type": "number",
+          "default": 6,
+          "minimum": 0.001,
+          "maximum": 1000
+        },
+        "dampingRatio": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maxForce": {
+          "type": "number",
+          "default": 20,
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "maxTorque": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "followVelocity": {
+          "type": "boolean",
+          "default": true
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DriveKeyInput"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        }
+      },
+      "required": [
+        "id",
+        "body",
+        "start",
+        "end",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "DriveClock": {
+      "type": "string",
+      "enum": [
+        "physics",
+        "animation"
+      ]
+    },
+    "WorldInput": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorldInstance"
+          },
+          "maxItems": 8192
+        },
+        "physics": {
+          "$ref": "#/$defs/PhysicsInput"
+        },
+        "lights": {
+          "$ref": "#/$defs/LightRig"
+        },
+        "forces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ForceInput"
+          },
+          "maxItems": 4096
+        },
+        "drives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DriveInput"
+          },
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "version",
+        "instances",
+        "physics",
+        "forces"
+      ],
+      "additionalProperties": false
+    },
+    "ReplayInput": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "grip": {
+          "type": "boolean"
+        },
+        "rotation": {
+          "$ref": "#/$defs/UnitRotation"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "cancelled": {
+          "type": "boolean",
+          "default": false
+        },
+        "recordedAt": {
+          "$ref": "#/$defs/DriveSeconds"
+        }
+      },
+      "required": [
+        "at",
+        "position",
+        "grip"
+      ],
+      "additionalProperties": false
+    },
+    "ChannelInput": {
+      "type": "object",
+      "properties": {
+        "ownership": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Lease"
+          },
+          "maxItems": 65536
+        },
+        "replay": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReplayInput"
+          },
+          "maxItems": 65536
+        },
+        "sampling": {
+          "$ref": "#/$defs/InputSampling",
+          "default": "hold"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Lease": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "until": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "owner": {
+          "$ref": "#/$defs/Owner"
+        }
+      },
+      "required": [
+        "at",
+        "until",
+        "owner"
+      ],
+      "additionalProperties": false
+    },
+    "Owner": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "timeline",
+        "replay",
+        "desktop",
+        "controller",
+        "unavailable"
+      ]
+    },
+    "InputSampling": {
+      "type": "string",
+      "enum": [
+        "hold",
+        "linear"
+      ]
+    },
+    "FeedbackInput": {
+      "type": "object",
+      "properties": {
+        "hand": {
+          "$ref": "#/$defs/HandSide"
+        },
+        "amplitude": {
+          "$ref": "#/$defs/Unit"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 0.08
+        },
+        "hz": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 320
+        },
+        "on": {
+          "$ref": "#/$defs/EventType"
+        },
+        "marker": {
+          "$ref": "#/$defs/MarkerName"
+        }
+      },
+      "required": [
+        "hand",
+        "amplitude",
+        "seconds",
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    "HandSide": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "EventType": {
+      "type": "string",
+      "enum": [
+        "marker",
+        "ownership",
+        "grab",
+        "release",
+        "touch",
+        "separate",
+        "unknown",
+        "restored",
+        "step",
+        "recover"
+      ]
+    },
+    "MarkerName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "ImpulseVector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImpulseComponent"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ImpulseComponent": {
+      "type": "number",
+      "minimum": -10000,
+      "maximum": 10000
+    },
+    "InertiaVector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InertiaComponent"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "InertiaComponent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "SeatHalf": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SeatRadius"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "SeatRadius": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10
+    },
+    "SeatInput": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "until": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "center": {
+          "$ref": "#/$defs/Position"
+        },
+        "half": {
+          "$ref": "#/$defs/SeatHalf"
+        },
+        "yaw": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0
+        }
+      },
+      "required": [
+        "at",
+        "until",
+        "center",
+        "half"
+      ],
+      "additionalProperties": false
+    },
+    "BodyLoadInput": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "point": {
+          "$ref": "#/$defs/Position"
+        },
+        "impulse": {
+          "$ref": "#/$defs/ImpulseVector"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 3600
+        },
+        "force": {
+          "$ref": "#/$defs/LoadVector"
+        },
+        "torque": {
+          "$ref": "#/$defs/LoadVector"
+        },
+        "carriedMass": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "at",
+        "point"
+      ],
+      "additionalProperties": false
+    },
+    "SupportDrives": {
+      "type": "object",
+      "properties": {
+        "drives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BodyName"
+          },
+          "minItems": 1,
+          "maxItems": 2049
+        }
+      },
+      "required": [
+        "drives"
+      ],
+      "additionalProperties": false
+    },
+    "SupportPlanInput": {
+      "type": "object",
+      "properties": {
+        "mass": {
+          "type": "number",
+          "default": 62,
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "inertia": {
+          "$ref": "#/$defs/InertiaVector"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "allowStep": {
+          "type": "boolean",
+          "default": true
+        },
+        "recoveryHz": {
+          "type": "number",
+          "default": 1.3,
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "dampingRatio": {
+          "type": "number",
+          "default": 0.9,
+          "minimum": 0.05,
+          "maximum": 4
+        },
+        "coupling": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 4
+        },
+        "holdMass": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 200
+        },
+        "reaction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SupportMode"
+            },
+            {
+              "$ref": "#/$defs/SupportDrives"
+            }
+          ]
+        },
+        "loads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BodyLoadInput"
+          },
+          "maxItems": 4096
+        },
+        "seat": {
+          "$ref": "#/$defs/SeatInput"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SupportMode": {
+      "type": "string",
+      "enum": [
+        "contact",
+        "grip",
+        "handDrive"
+      ]
+    },
+    "ShutterWeights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShutterWeight"
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "ShutterWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "ShutterInput": {
+      "type": "object",
+      "properties": {
+        "openSeconds": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 60
+        },
+        "closeSeconds": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 60
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "curve": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ShutterKind"
+            },
+            {
+              "$ref": "#/$defs/ShutterWeights"
+            }
+          ]
+        }
+      },
+      "required": [
+        "openSeconds",
+        "closeSeconds",
+        "samples"
+      ],
+      "additionalProperties": false
+    },
+    "ShutterKind": {
+      "type": "string",
+      "enum": [
+        "box",
+        "triangle"
+      ]
+    },
+    "ResponseMatrix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ResponseElement"
+      },
+      "minItems": 9,
+      "maxItems": 9
+    },
+    "ResponseElement": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "SensorInput": {
+      "type": "object",
+      "properties": {
+        "response": {
+          "$ref": "#/$defs/ResponseMatrix"
+        },
+        "fullWellElectrons": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "shotNoise": {
+          "type": "boolean"
+        },
+        "iso": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "exposureSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "fNumber": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        "focalLengthMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    },
+    "SequenceInput": {
+      "type": "object",
+      "properties": {
+        "ownership": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Lease"
+          },
+          "maxItems": 65536
+        },
+        "replay": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReplayInput"
+          },
+          "maxItems": 65536
+        },
+        "sampling": {
+          "$ref": "#/$defs/InputSampling",
+          "default": "hold"
+        },
+        "version": {
+          "type": "number",
+          "const": 1,
+          "default": 1
+        },
+        "time": {
+          "$ref": "#/$defs/SceneTime"
+        },
+        "inputTake": {
+          "$ref": "#/$defs/InputTake"
+        },
+        "markers": {
+          "$ref": "#/$defs/TimelineMarks"
+        },
+        "left": {
+          "$ref": "#/$defs/ChannelInput"
+        },
+        "pulses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FeedbackInput"
+          },
+          "maxItems": 64
+        },
+        "support": {
+          "$ref": "#/$defs/SupportPlanInput"
+        },
+        "sensor": {
+          "$ref": "#/$defs/SensorInput"
+        },
+        "photoHz": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 480
+        },
+        "shutter": {
+          "$ref": "#/$defs/ShutterInput"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SceneTime": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TimeKey"
+      },
+      "minItems": 2,
+      "maxItems": 65536
+    },
+    "TimeKey": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "animation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        }
+      },
+      "required": [
+        "at",
+        "animation"
+      ],
+      "additionalProperties": false
+    },
+    "InputTake": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 480
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecordedPoll"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        }
+      },
+      "required": [
+        "version",
+        "rate",
+        "ticks",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "RecordedPoll": {
+      "type": "object",
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "desktop": {
+          "$ref": "#/$defs/RecordedControl"
+        },
+        "right": {
+          "$ref": "#/$defs/RecordedControl"
+        },
+        "left": {
+          "$ref": "#/$defs/RecordedControl"
+        },
+        "desktopRelease": {
+          "type": "boolean",
+          "default": false
+        },
+        "controllerRelease": {
+          "type": "boolean",
+          "default": false
+        },
+        "cut": {
+          "type": "boolean",
+          "default": false
+        },
+        "lease": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "validUntil": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3610
+        }
+      },
+      "required": [
+        "tick",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "RecordedControl": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "rotation": {
+          "$ref": "#/$defs/Quaternion"
+        },
+        "pressed": {
+          "type": "boolean"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "targeted": {
+          "type": "boolean"
+        },
+        "owner": {
+          "$ref": "#/$defs/Owner"
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "origin": {
+          "$ref": "#/$defs/RuntimeStamp"
+        }
+      },
+      "required": [
+        "position",
+        "pressed",
+        "targeted",
+        "owner",
+        "cancelled",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeStamp": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "sequence": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "sampleUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        }
+      },
+      "required": [
+        "source",
+        "sequence",
+        "sampleUs"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeCounter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "TimelineMarks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Mark"
+      },
+      "maxItems": 65536
+    },
+    "Mark": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "name": {
+          "$ref": "#/$defs/MarkerName"
+        },
+        "cut": {
+          "type": "boolean",
+          "default": false
+        },
+        "capture": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "at",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimePose": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "rotation": {
+          "$ref": "#/$defs/Quaternion"
+        },
+        "pressed": {
+          "type": "boolean"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        }
+      },
+      "required": [
+        "position",
+        "pressed"
+      ],
+      "additionalProperties": false
+    },
+    "PulseAction": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventName"
+        },
+        "action": {
+          "type": "string",
+          "const": "pulse"
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "event",
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "EventName": {
+      "type": "string",
+      "enum": [
+        "grab",
+        "release",
+        "enter",
+        "exit",
+        "invalid"
+      ]
+    },
+    "CaptureAction": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventName"
+        },
+        "action": {
+          "type": "string",
+          "const": "capture"
+        },
+        "value": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "required": [
+        "event",
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "StyleAction": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventName"
+        },
+        "action": {
+          "type": "string",
+          "const": "style"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "const": 1
+            },
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 3
+            }
+          ]
+        }
+      },
+      "required": [
+        "event",
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "ExposureAction": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventName"
+        },
+        "action": {
+          "type": "string",
+          "const": "exposure"
+        },
+        "value": {
+          "type": "number",
+          "minimum": -4,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "event",
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Reactions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Reaction"
+      },
+      "maxItems": 64
+    },
+    "Reaction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PulseAction"
+        },
+        {
+          "$ref": "#/$defs/CaptureAction"
+        },
+        {
+          "$ref": "#/$defs/StyleAction"
+        },
+        {
+          "$ref": "#/$defs/ExposureAction"
+        }
+      ]
+    },
+    "PropertyAddress": {
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967294
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "property"
+      ],
+      "additionalProperties": false
+    },
+    "SetScalar": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scalar"
+        },
+        "target": {
+          "$ref": "#/$defs/PropertyAddress"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "SetFlag": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "flag"
+        },
+        "target": {
+          "$ref": "#/$defs/PropertyAddress"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "SetComponents": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "components"
+        },
+        "target": {
+          "$ref": "#/$defs/PropertyAddress"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "RestoreProperty": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "restore"
+        },
+        "target": {
+          "$ref": "#/$defs/PropertyAddress"
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "RequestCapture": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "capture"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false
+    },
+    "BehaviorCondition": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventType"
+        },
+        "marker": {
+          "$ref": "#/$defs/MarkerName"
+        },
+        "owner": {
+          "$ref": "#/$defs/Owner"
+        },
+        "left": {
+          "type": "boolean"
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "from": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "until": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "additionalProperties": false
+    },
+    "BehaviorRule": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/BehaviorCondition"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BehaviorAction"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "when",
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "BehaviorAction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SetScalar"
+        },
+        {
+          "$ref": "#/$defs/SetFlag"
+        },
+        {
+          "$ref": "#/$defs/SetComponents"
+        },
+        {
+          "$ref": "#/$defs/RestoreProperty"
+        },
+        {
+          "$ref": "#/$defs/RequestCapture"
+        }
+      ]
+    },
+    "BehaviorPlan": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BehaviorRule"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "version",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "ActorTime": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TimeKey"
+      },
+      "minItems": 2,
+      "maxItems": 4096
+    },
+    "ClipLayerInput": {
+      "type": "object",
+      "properties": {
+        "clip": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RigSymbol"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          ]
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "offset": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "speed": {
+          "type": "number",
+          "default": 1,
+          "minimum": -16,
+          "maximum": 16
+        },
+        "loop": {
+          "type": "boolean",
+          "default": true
+        },
+        "includeEnd": {
+          "type": "boolean",
+          "default": true
+        },
+        "weight": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fadeIn": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "fadeOut": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "mode": {
+          "$ref": "#/$defs/ClipBlendMode",
+          "default": "override"
+        },
+        "mask": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RigSymbol"
+          },
+          "minItems": 1
+        },
+        "source": {
+          "$ref": "#/$defs/MotionAlias"
+        },
+        "rootMotion": {
+          "$ref": "#/$defs/ClipRootMode"
+        }
+      },
+      "required": [
+        "clip",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "RigSymbol": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ClipBlendMode": {
+      "type": "string",
+      "enum": [
+        "override",
+        "additive"
+      ]
+    },
+    "MotionAlias": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "ClipRootMode": {
+      "type": "string",
+      "enum": [
+        "bone",
+        "inPlace",
+        "extract"
+      ]
+    },
+    "ClipLayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ClipLayerInput"
+      },
+      "maxItems": 64
+    },
+    "JointMap": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/RigSymbol"
+      },
+      "minProperties": 1,
+      "maxProperties": 4096,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "MotionSourceInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/MotionAlias"
+        },
+        "asset": {
+          "$ref": "#/$defs/RigPath"
+        },
+        "joints": {
+          "$ref": "#/$defs/JointMap"
+        },
+        "root": {
+          "$ref": "#/$defs/RigSymbol"
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 1000000
+        },
+        "translation": {
+          "$ref": "#/$defs/MotionTranslation",
+          "default": "root"
+        },
+        "sampler": {
+          "$ref": "#/$defs/MotionSampler",
+          "default": "native"
+        }
+      },
+      "required": [
+        "id",
+        "asset"
+      ],
+      "additionalProperties": false
+    },
+    "RigPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "MotionTranslation": {
+      "type": "string",
+      "enum": [
+        "root",
+        "all",
+        "none"
+      ]
+    },
+    "MotionSampler": {
+      "type": "string",
+      "enum": [
+        "native",
+        "ozz"
+      ]
+    },
+    "MotionCatalog": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MotionSourceInput"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "RootKeyInput": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "pelvis": {
+          "$ref": "#/$defs/Position"
+        },
+        "yaw": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0
+        },
+        "ease": {
+          "$ref": "#/$defs/JointEase",
+          "default": "smooth"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false
+    },
+    "JointEase": {
+      "type": "string",
+      "enum": [
+        "step",
+        "linear",
+        "smooth",
+        "inQuad",
+        "outQuad",
+        "inOutCubic",
+        "cubic"
+      ]
+    },
+    "FootKeyInput": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "rotation": {
+          "$ref": "#/$defs/Quaternion"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "rotationWeight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "knee": {
+          "$ref": "#/$defs/Position"
+        },
+        "kneeWeight": {
+          "$ref": "#/$defs/Unit"
+        },
+        "plant": {
+          "type": "boolean",
+          "default": false
+        },
+        "ease": {
+          "$ref": "#/$defs/JointEase",
+          "default": "smooth"
+        }
+      },
+      "required": [
+        "t",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "FootSeries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FootKeyInput"
+      },
+      "minItems": 1,
+      "maxItems": 16384
+    },
+    "LocomotionInput": {
+      "type": "object",
+      "properties": {
+        "referenceHeight": {
+          "type": "number",
+          "default": 1.72,
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "maxDrop": {
+          "type": "number",
+          "default": 0.18,
+          "minimum": 0,
+          "maximum": 2
+        },
+        "compensation": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "root": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RootKeyInput"
+          },
+          "minItems": 1,
+          "maxItems": 16384
+        },
+        "right": {
+          "$ref": "#/$defs/FootSeries"
+        },
+        "left": {
+          "$ref": "#/$defs/FootSeries"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BoneKeyInput": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "value": {
+          "$ref": "#/$defs/Quaternion"
+        },
+        "ease": {
+          "$ref": "#/$defs/JointEase",
+          "default": "smooth"
+        }
+      },
+      "required": [
+        "t",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "BoneInput": {
+      "type": "object",
+      "properties": {
+        "joint": {
+          "$ref": "#/$defs/RigSymbol"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "mode": {
+          "$ref": "#/$defs/ClipBlendMode",
+          "default": "override"
+        },
+        "space": {
+          "$ref": "#/$defs/RigSpace",
+          "default": "local"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoneKeyInput"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "joint",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "RigSpace": {
+      "type": "string",
+      "enum": [
+        "local",
+        "actor"
+      ]
+    },
+    "ExpressionKeyInput": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "value": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "ease": {
+          "$ref": "#/$defs/Ease",
+          "default": "smooth"
+        }
+      },
+      "required": [
+        "t",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "ScalarInput": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/RigSymbol"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "mode": {
+          "$ref": "#/$defs/ClipBlendMode",
+          "default": "override"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpressionKeyInput"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "target",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "ExpressionInput": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/RigSymbol"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "mode": {
+          "$ref": "#/$defs/ClipBlendMode",
+          "default": "override"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpressionKeyInput"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "optional": {
+          "type": "boolean",
+          "default": false,
+          "description": "Permit this named expression to be absent after replacing the rig."
+        }
+      },
+      "required": [
+        "target",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "SkeletonInput": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/RigPath"
+        },
+        "handDetail": {
+          "$ref": "#/$defs/HandDetail",
+          "default": "base"
+        },
+        "stabilizeHandSkin": {
+          "type": "boolean",
+          "default": false
+        },
+        "locomotion": {
+          "$ref": "#/$defs/LocomotionInput"
+        },
+        "sources": {
+          "$ref": "#/$defs/MotionCatalog"
+        },
+        "clips": {
+          "$ref": "#/$defs/ClipLayers"
+        },
+        "bones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoneInput"
+          },
+          "maxItems": 1024
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpressionInput"
+          },
+          "maxItems": 4096
+        },
+        "fingers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScalarInput"
+          },
+          "maxItems": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "HandDetail": {
+      "type": "string",
+      "enum": [
+        "base",
+        "closeup"
+      ]
+    },
+    "AnchorInput": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "$ref": "#/$defs/ActorName"
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        },
+        "point": {
+          "$ref": "#/$defs/LandmarkId"
+        },
+        "space": {
+          "$ref": "#/$defs/AnchorSpace",
+          "default": "world"
+        },
+        "offset": {
+          "$ref": "#/$defs/FixturePoint"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ActorName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "LandmarkId": {
+      "type": "string",
+      "enum": [
+        "rightHand",
+        "leftHand",
+        "rightWrist",
+        "leftWrist",
+        "rightElbow",
+        "leftElbow",
+        "rightShoulder",
+        "leftShoulder",
+        "rightSole",
+        "leftSole",
+        "root",
+        "pelvis",
+        "eyes"
+      ]
+    },
+    "AnchorSpace": {
+      "type": "string",
+      "enum": [
+        "world",
+        "actor",
+        "palm",
+        "body"
+      ]
+    },
+    "CueInterval": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "end": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "fadeIn": {
+          "$ref": "#/$defs/DriveSeconds",
+          "default": 0
+        },
+        "fadeOut": {
+          "$ref": "#/$defs/DriveSeconds",
+          "default": 0
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "FitInput": {
+      "type": "object",
+      "properties": {
+        "gap": {
+          "type": "number",
+          "default": 0.00035,
+          "maximum": 0.05,
+          "description": "Minimum skin clearance at full weight in metres, default 0.35 mm.",
+          "minimum": 0
+        },
+        "travel": {
+          "type": "number",
+          "default": 0.025,
+          "minimum": 0.0001,
+          "maximum": 0.1,
+          "description": "Maximum blended palm displacement in metres, default 25 mm."
+        },
+        "fingers": {
+          "$ref": "#/$defs/Unit",
+          "default": 0,
+          "description": "Free digit fit strength. Authored grips and fingers take precedence."
+        }
+      },
+      "additionalProperties": false
+    },
+    "RelativeOrientation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/OrientationComponent"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "OrientationComponent": {
+      "type": "number",
+      "minimum": -1.001,
+      "maximum": 1.001
+    },
+    "ReachInput": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "end": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "fadeIn": {
+          "$ref": "#/$defs/DriveSeconds",
+          "default": 0
+        },
+        "fadeOut": {
+          "$ref": "#/$defs/DriveSeconds",
+          "default": 0
+        },
+        "actor": {
+          "$ref": "#/$defs/ActorName"
+        },
+        "hand": {
+          "$ref": "#/$defs/HandSide"
+        },
+        "target": {
+          "$ref": "#/$defs/AnchorInput"
+        },
+        "rotation": {
+          "$ref": "#/$defs/RelativeOrientation"
+        },
+        "surface": {
+          "$ref": "#/$defs/FitInput"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "actor",
+        "hand",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "FramingInput": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "end": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit",
+          "default": 1
+        },
+        "fadeIn": {
+          "$ref": "#/$defs/DriveSeconds",
+          "default": 0
+        },
+        "fadeOut": {
+          "$ref": "#/$defs/DriveSeconds",
+          "default": 0
+        },
+        "pivot": {
+          "$ref": "#/$defs/AnchorInput"
+        },
+        "second": {
+          "$ref": "#/$defs/AnchorInput"
+        },
+        "mix": {
+          "$ref": "#/$defs/Unit"
+        },
+        "focus": {
+          "$ref": "#/$defs/AnchorInput"
+        },
+        "convergence": {
+          "$ref": "#/$defs/AnchorInput"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "DirectionInput": {
+      "type": "object",
+      "properties": {
+        "reaches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReachInput"
+          },
+          "maxItems": 4096
+        },
+        "framing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FramingInput"
+          },
+          "maxItems": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "GazeInput": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/ActorName"
+        },
+        "to": {
+          "$ref": "#/$defs/ActorName"
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        },
+        "point": {
+          "$ref": "#/$defs/LandmarkId"
+        },
+        "space": {
+          "$ref": "#/$defs/AnchorSpace",
+          "default": "world"
+        },
+        "offset": {
+          "$ref": "#/$defs/FixturePoint"
+        },
+        "start": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "end": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "weight": {
+          "$ref": "#/$defs/Unit"
+        },
+        "fadeIn": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "fadeOut": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "transition": {
+          "$ref": "#/$defs/DriveSeconds"
+        }
+      },
+      "required": [
+        "from",
+        "offset",
+        "start",
+        "end",
+        "weight",
+        "fadeIn",
+        "fadeOut"
+      ],
+      "additionalProperties": false
+    },
+    "PropertyTrackInput": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/RigSymbol"
+        },
+        "keys": {
+          "$ref": "#/$defs/PropertyKeys"
+        }
+      },
+      "required": [
+        "target",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "RoleInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/MotionAlias"
+        },
+        "skeleton": {
+          "$ref": "#/$defs/SkeletonInput"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 3600
+        },
+        "time": {
+          "$ref": "#/$defs/ActorTime"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PropertyTrackInput"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "skeleton",
+        "duration",
+        "tracks"
+      ],
+      "additionalProperties": false
+    },
+    "CastInput": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RoleInput"
+          },
+          "maxItems": 63
+        },
+        "attention": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GazeInput"
+          },
+          "maxItems": 4096
+        },
+        "direction": {
+          "$ref": "#/$defs/DirectionInput"
+        }
+      },
+      "required": [
+        "version",
+        "roles",
+        "attention"
+      ],
+      "additionalProperties": false
+    },
+    "FilterInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/KernelName"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterImage"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "output": {
+          "$ref": "#/$defs/FilterImage"
+        },
+        "divisor": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 1
+            },
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 4
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "inputs",
+        "output",
+        "divisor"
+      ],
+      "additionalProperties": false
+    },
+    "KernelName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-zA-Z0-9_]+$"
+    },
+    "FilterImage": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "mask",
+        "field"
+      ]
+    },
+    "FilterTable": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/FilterInput"
+      },
+      "maxProperties": 16,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 48
+      }
+    },
+    "UniformKeyInput": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "ease": {
+          "$ref": "#/$defs/Ease"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UniformNumber"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "t",
+        "ease",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "UniformNumber": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+    },
+    "UniformInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UniformKeyInput"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        }
+      },
+      "required": [
+        "name",
+        "width",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "StageInput": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UniformInput"
+          },
+          "maxItems": 16
+        },
+        "filters": {
+          "$ref": "#/$defs/FilterTable"
+        }
+      },
+      "required": [
+        "version",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "CompiledStage": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UniformInput"
+          },
+          "maxItems": 16
+        },
+        "filters": {
+          "$ref": "#/$defs/FilterTable"
+        },
+        "module": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$"
+        }
+      },
+      "required": [
+        "version",
+        "params",
+        "module"
+      ],
+      "additionalProperties": false
+    },
+    "StudioFeatures": {
+      "type": "object",
+      "properties": {
+        "major": {
+          "type": "number",
+          "const": 1
+        },
+        "minor": {
+          "type": "number",
+          "const": 0
+        },
+        "presentation": {
+          "type": "number",
+          "const": 1
+        },
+        "startup": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "required": [
+        "major",
+        "minor"
+      ],
+      "additionalProperties": false
+    },
+    "StudioDocument": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "stereo-studio"
+        },
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "contract": {
+          "$ref": "#/$defs/StudioFeatures"
+        },
+        "presentation": {
+          "$ref": "#/$defs/PresentationPlan"
+        },
+        "runtime": {
+          "$ref": "#/$defs/RuntimePlan"
+        },
+        "outputs": {
+          "$ref": "#/$defs/OutputPlan"
+        },
+        "compute": {
+          "$ref": "#/$defs/ComputePlan"
+        },
+        "behaviors": {
+          "$ref": "#/$defs/BehaviorPlan"
+        },
+        "cast": {
+          "$ref": "#/$defs/CastInput"
+        },
+        "world": {
+          "$ref": "#/$defs/WorldInput"
+        },
+        "shading": {
+          "$ref": "#/$defs/CompiledStage"
+        },
+        "sequence": {
+          "$ref": "#/$defs/SequenceInput"
+        },
+        "samples": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 1
+            },
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 4
+            },
+            {
+              "type": "number",
+              "const": 8
+            }
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "minItems": 4,
+          "maxItems": 45
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HandKey"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 3600
+        },
+        "on": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "output": {
+          "$ref": "#/$defs/Output"
+        },
+        "history": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.95
+        },
+        "customStrength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PropertyTrackInput"
+          }
+        },
+        "skeleton": {
+          "$ref": "#/$defs/SkeletonInput"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "nodes",
+        "timeline",
+        "duration",
+        "on",
+        "output",
+        "history",
+        "customStrength"
+      ],
+      "additionalProperties": false
+    },
+    "PresentationPlan": {
+      "type": "object",
+      "properties": {
+        "transform": {
+          "$ref": "#/$defs/TemporalKernel"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TemporalKernel": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "module": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "streams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TemporalStream"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "name",
+        "entry",
+        "module",
+        "threads",
+        "streams"
+      ],
+      "additionalProperties": false
+    },
+    "TemporalStream": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "headerRecords": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      },
+      "required": [
+        "source",
+        "format",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimePlan": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/RuntimeSettings"
+        },
+        "defaultPreset": {
+          "$ref": "#/$defs/PresetName"
+        },
+        "presets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimePreset"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "RuntimeSettings": {
+      "type": "object",
+      "properties": {
+        "clock": {
+          "$ref": "#/$defs/ClockRequest"
+        },
+        "simulation": {
+          "$ref": "#/$defs/SimulationMode",
+          "x-launch": {
+            "fallback": "auto"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClockRequest": {
+      "type": "object",
+      "properties": {
+        "physicsHz": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 480,
+          "x-launch": {
+            "field": "rate",
+            "option": "rate",
+            "fallback": 120,
+            "unit": "Hz"
+          }
+        },
+        "displayHz": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 480,
+          "x-launch": {
+            "field": "fps",
+            "option": "fps",
+            "scope": "display",
+            "fallback": 90,
+            "unit": "Hz"
+          }
+        },
+        "startSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600,
+          "x-launch": {
+            "field": "seek",
+            "option": "time",
+            "scope": "display",
+            "fallback": 0,
+            "unit": "s"
+          }
+        },
+        "endSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600,
+          "x-launch": {
+            "field": "endSeconds",
+            "option": "until",
+            "fallback": 0,
+            "unit": "s"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SimulationMode": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "fixed",
+        "realtime"
+      ]
+    },
+    "PresetName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "RuntimePreset": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/PresetName"
+        },
+        "settings": {
+          "$ref": "#/$defs/RuntimeSettings"
+        }
+      },
+      "required": [
+        "name",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "OutputPlan": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "pipelines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderPipeline"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputTarget"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputBinding"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "version",
+        "pipelines",
+        "targets",
+        "bindings"
+      ],
+      "additionalProperties": false
+    },
+    "RenderPipeline": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalView"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "grouping": {
+          "$ref": "#/$defs/ViewGrouping"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ViewGroup"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "schedule": {
+          "$ref": "#/$defs/RenderSchedule"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PipelineImage"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PipelineMaterial"
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "x-added-after": {
+            "major": 1,
+            "minor": 0
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "minItems": 4,
+          "maxItems": 45,
+          "x-added-after": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      },
+      "required": [
+        "name",
+        "views",
+        "grouping",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "LogicalView": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "source": {
+          "$ref": "#/$defs/ViewSource"
+        },
+        "sourceIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "camera": {
+          "$ref": "#/$defs/Camera"
+        }
+      },
+      "required": [
+        "name",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "ViewSource": {
+      "type": "string",
+      "enum": [
+        "scene",
+        "camera",
+        "xr"
+      ]
+    },
+    "ViewGrouping": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "disabled",
+        "strict"
+      ]
+    },
+    "ViewGroup": {
+      "type": "object",
+      "properties": {
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "views"
+      ],
+      "additionalProperties": false
+    },
+    "RenderSchedule": {
+      "type": "object",
+      "properties": {
+        "clock": {
+          "$ref": "#/$defs/RenderClock"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/SnapshotPolicy"
+        },
+        "frequencyHz": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "budgetUs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "clock",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "RenderClock": {
+      "type": "string",
+      "enum": [
+        "display",
+        "fixed",
+        "event",
+        "progressive"
+      ]
+    },
+    "SnapshotPolicy": {
+      "type": "string",
+      "enum": [
+        "current",
+        "latest",
+        "frozen"
+      ]
+    },
+    "PipelineImage": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "stage": {
+          "$ref": "#/$defs/ImageStage"
+        }
+      },
+      "required": [
+        "name",
+        "stage"
+      ],
+      "additionalProperties": false
+    },
+    "ImageStage": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "depth",
+        "display"
+      ]
+    },
+    "PipelineMaterial": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "slot": {
+          "$ref": "#/$defs/MaterialSlot"
+        },
+        "source": {
+          "$ref": "#/$defs/PipelineImageRef"
+        },
+        "plane": {
+          "$ref": "#/$defs/MaterialPlane",
+          "default": "xy"
+        }
+      },
+      "required": [
+        "object",
+        "slot",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "MaterialSlot": {
+      "type": "string",
+      "enum": [
+        "emission"
+      ]
+    },
+    "PipelineImageRef": {
+      "type": "object",
+      "properties": {
+        "pipeline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "view": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "pipeline",
+        "output",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "MaterialPlane": {
+      "type": "string",
+      "enum": [
+        "xy",
+        "xz",
+        "zy"
+      ]
+    },
+    "GraphNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "op": {
+          "$ref": "#/$defs/GraphOp"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3
+        },
+        "kernel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "GraphOp": {
+      "type": "string",
+      "enum": [
+        "skin",
+        "shadow",
+        "surface",
+        "capture",
+        "display",
+        "filter",
+        "glow",
+        "grade",
+        "film",
+        "ink",
+        "custom",
+        "monochrome"
+      ]
+    },
+    "OutputTarget": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "kind": {
+          "$ref": "#/$defs/TargetKind"
+        },
+        "format": {
+          "$ref": "#/$defs/TargetFormat"
+        },
+        "color": {
+          "$ref": "#/$defs/TargetColor"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 1
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "format",
+        "color",
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "TargetKind": {
+      "type": "string",
+      "enum": [
+        "window",
+        "xr",
+        "offscreen",
+        "encoder"
+      ]
+    },
+    "TargetFormat": {
+      "type": "string",
+      "enum": [
+        "negotiated",
+        "rgba8-unorm",
+        "rgba8-srgb",
+        "bgra8-unorm",
+        "bgra8-srgb",
+        "rgba16-float",
+        "d32-float"
+      ]
+    },
+    "TargetColor": {
+      "type": "string",
+      "enum": [
+        "display-srgb",
+        "linear-srgb",
+        "device-depth"
+      ]
+    },
+    "OutputBinding": {
+      "type": "object",
+      "properties": {
+        "pipeline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "view": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "sourceLayer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sourceRegion": {
+          "$ref": "#/$defs/PixelRegion"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "targetLayer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": 0
+        },
+        "targetRegion": {
+          "$ref": "#/$defs/PixelRegion"
+        },
+        "conversion": {
+          "$ref": "#/$defs/ImageConversion"
+        },
+        "depth": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "x-added-after": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      },
+      "required": [
+        "pipeline",
+        "output",
+        "view",
+        "target",
+        "conversion"
+      ],
+      "additionalProperties": false
+    },
+    "PixelRegion": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "ImageConversion": {
+      "type": "string",
+      "enum": [
+        "identity",
+        "scale",
+        "present"
+      ]
+    },
+    "ComputePlan": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "buffers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BufferSpec"
+          },
+          "maxItems": 4096
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TextureSpec"
+          },
+          "maxItems": 4096
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComputeStep"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "readbacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComputeOutput"
+          },
+          "maxItems": 256
+        },
+        "draws": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SurfaceDraw"
+          },
+          "maxItems": 4096
+        },
+        "palette": {
+          "$ref": "#/$defs/PaletteOutput",
+          "x-added-after": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      },
+      "required": [
+        "version",
+        "buffers",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "BufferSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "kind": {
+          "$ref": "#/$defs/BufferKind"
+        },
+        "life": {
+          "$ref": "#/$defs/BufferLife"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BufferField"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 4294967295
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4194304
+        },
+        "blob": {
+          "$ref": "#/$defs/WordFile"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "life",
+        "fields",
+        "stride",
+        "capacity",
+        "length"
+      ],
+      "additionalProperties": false
+    },
+    "BufferKind": {
+      "type": "string",
+      "enum": [
+        "structured",
+        "bytes",
+        "vertex",
+        "index",
+        "dispatch",
+        "draw",
+        "drawIndexed",
+        "count"
+      ]
+    },
+    "BufferLife": {
+      "type": "string",
+      "enum": [
+        "transient",
+        "slot",
+        "static",
+        "history",
+        "persistent",
+        "external"
+      ]
+    },
+    "BufferField": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "scalar": {
+          "$ref": "#/$defs/BufferScalar"
+        },
+        "lanes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 1
+            },
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 4
+            }
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "name",
+        "scalar",
+        "lanes",
+        "offset"
+      ],
+      "additionalProperties": false
+    },
+    "BufferScalar": {
+      "type": "string",
+      "enum": [
+        "uint",
+        "int",
+        "float"
+      ]
+    },
+    "WordFile": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "wordCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4194304
+        }
+      },
+      "required": [
+        "sha256",
+        "wordCount"
+      ],
+      "additionalProperties": false
+    },
+    "TextureSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "format": {
+          "$ref": "#/$defs/TexelFormat"
+        },
+        "color": {
+          "$ref": "#/$defs/TexelColor"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "mips": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "samples": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 1
+            },
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 4
+            },
+            {
+              "type": "number",
+              "const": 8
+            },
+            {
+              "type": "number",
+              "const": 16
+            },
+            {
+              "type": "number",
+              "const": 32
+            },
+            {
+              "type": "number",
+              "const": 64
+            }
+          ]
+        },
+        "life": {
+          "$ref": "#/$defs/BufferLife"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4194304
+        },
+        "blob": {
+          "$ref": "#/$defs/WordFile"
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "color",
+        "width",
+        "height",
+        "layers",
+        "mips",
+        "samples",
+        "life"
+      ],
+      "additionalProperties": false
+    },
+    "TexelFormat": {
+      "type": "string",
+      "enum": [
+        "r32-uint",
+        "r32-sint",
+        "r32-float",
+        "rgba8-unorm",
+        "rgba16-float",
+        "rgba32-float"
+      ]
+    },
+    "TexelColor": {
+      "type": "string",
+      "enum": [
+        "data",
+        "linear-srgb"
+      ]
+    },
+    "ComputeStep": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ComputeKernel"
+        },
+        {
+          "$ref": "#/$defs/BufferFill"
+        },
+        {
+          "$ref": "#/$defs/BufferCopy"
+        },
+        {
+          "$ref": "#/$defs/TextureClear"
+        },
+        {
+          "$ref": "#/$defs/TextureTransfer"
+        },
+        {
+          "$ref": "#/$defs/SphereVisibility"
+        }
+      ]
+    },
+    "ComputeKernel": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "kernel"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "module": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "threads": {
+          "$ref": "#/$defs/GridSize"
+        },
+        "grid": {
+          "$ref": "#/$defs/ComputeGrid"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StoragePort"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "entry",
+        "module",
+        "threads",
+        "grid",
+        "ports"
+      ],
+      "additionalProperties": false
+    },
+    "GridSize": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "z": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "additionalProperties": false
+    },
+    "ComputeGrid": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ElementGrid"
+        },
+        {
+          "$ref": "#/$defs/DirectGrid"
+        },
+        {
+          "$ref": "#/$defs/IndirectGrid"
+        }
+      ]
+    },
+    "ElementGrid": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "elements"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "mode",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "DirectGrid": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "groups"
+        },
+        "groups": {
+          "$ref": "#/$defs/GridSize"
+        }
+      },
+      "required": [
+        "mode",
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    "IndirectGrid": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "indirect"
+        },
+        "args": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "checked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "maxGroups": {
+          "$ref": "#/$defs/GridSize"
+        }
+      },
+      "required": [
+        "mode",
+        "args",
+        "checked",
+        "maxGroups"
+      ],
+      "additionalProperties": false
+    },
+    "BufferRegion": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "resource",
+        "offset",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "StoragePort": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "access": {
+          "$ref": "#/$defs/BufferAccess"
+        },
+        "region": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "image": {
+          "$ref": "#/$defs/TextureView"
+        },
+        "publication": {
+          "$ref": "#/$defs/PublicationPort",
+          "x-added-after": {
+            "major": 1,
+            "minor": 0
+          }
+        },
+        "view": {
+          "$ref": "#/$defs/ViewPort",
+          "x-added-after": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      },
+      "required": [
+        "name",
+        "access"
+      ],
+      "additionalProperties": false
+    },
+    "BufferAccess": {
+      "type": "string",
+      "enum": [
+        "read",
+        "write",
+        "update"
+      ]
+    },
+    "TextureView": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "mip": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "firstLayer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "resource",
+        "mip",
+        "firstLayer",
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "PublicationPort": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "source",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "ViewPort": {
+      "type": "object",
+      "properties": {
+        "pipeline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "view": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "pipeline",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "BufferFill": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "fill"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "target": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "target",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "BufferCopy": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "copy"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "source": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "target": {
+          "$ref": "#/$defs/BufferRegion"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "source",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "TextureClear": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "clearImage"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "target": {
+          "$ref": "#/$defs/TextureView"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "TextureTransfer": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "transferImage"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "mode": {
+          "$ref": "#/$defs/ImageTransfer"
+        },
+        "source": {
+          "$ref": "#/$defs/TextureRegion"
+        },
+        "target": {
+          "$ref": "#/$defs/TextureRegion"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "mode",
+        "source",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "ImageTransfer": {
+      "type": "string",
+      "enum": [
+        "copy",
+        "nearest",
+        "linear",
+        "resolve"
+      ]
+    },
+    "TextureRegion": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/TextureView"
+        },
+        "pixels": {
+          "$ref": "#/$defs/PixelRegion"
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "SphereVisibility": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "visibility"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256
+        },
+        "spheres": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "planes": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "masks": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "blocks": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "visible": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "command": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "status": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "vertices": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "firstVertex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "spheres",
+        "planes",
+        "masks",
+        "blocks",
+        "visible",
+        "command",
+        "status",
+        "count",
+        "vertices",
+        "firstVertex"
+      ],
+      "additionalProperties": false
+    },
+    "ComputeOutput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "source": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "image": {
+          "$ref": "#/$defs/TextureRegion"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "SurfaceDraw": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "vertices": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "indices": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "indirect": {
+          "$ref": "#/$defs/DrawArguments"
+        }
+      },
+      "required": [
+        "name",
+        "vertices"
+      ],
+      "additionalProperties": false
+    },
+    "DrawArguments": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "checked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "batch": {
+          "$ref": "#/$defs/DrawBatch"
+        }
+      },
+      "required": [
+        "source",
+        "checked"
+      ],
+      "additionalProperties": false
+    },
+    "DrawBatch": {
+      "type": "object",
+      "properties": {
+        "maximum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4294967295
+        },
+        "count": {
+          "$ref": "#/$defs/DrawCount"
+        }
+      },
+      "required": [
+        "maximum",
+        "stride"
+      ],
+      "additionalProperties": false
+    },
+    "DrawCount": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "checked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "source",
+        "checked"
+      ],
+      "additionalProperties": false
+    },
+    "PaletteOutput": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/BufferRegion"
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaletteActor"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "source",
+        "actors"
+      ],
+      "additionalProperties": false
+    },
+    "PaletteActor": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "joints": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaletteAnchor"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        }
+      },
+      "required": [
+        "actor",
+        "joints"
+      ],
+      "additionalProperties": false
+    },
+    "PaletteAnchor": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "pivot": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "index",
+        "name",
+        "pivot"
+      ],
+      "additionalProperties": false
+    },
+    "SourceIdentity": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "source",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "InitialData": {
+      "type": "object",
+      "properties": {
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4194304
+        },
+        "blob": {
+          "$ref": "#/$defs/WordFile"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PresentationContract": {
+      "type": "object",
+      "properties": {
+        "major": {
+          "type": "number",
+          "const": 1
+        },
+        "minor": {
+          "type": "number",
+          "const": 0
+        },
+        "presentation": {
+          "type": "number",
+          "const": 1
+        },
+        "startup": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "required": [
+        "major",
+        "minor",
+        "presentation"
+      ],
+      "additionalProperties": false
+    },
+    "StandardSources": {
+      "type": "object",
+      "properties": {
+        "skinPalette": {
+          "type": "string",
+          "const": "animation.palette",
+          "x-publication": {
+            "format": "skin.mat4x4f.v1"
+          }
+        },
+        "morphWeights": {
+          "type": "string",
+          "const": "animation.morphs",
+          "x-publication": {
+            "format": "skin.weight.f32.v1"
+          }
+        },
+        "rigid": {
+          "type": "string",
+          "const": "physics.rigid",
+          "x-publication": {
+            "format": "pose.transform.v1"
+          }
+        },
+        "deformable": {
+          "type": "string",
+          "const": "physics.deformable",
+          "x-publication": {
+            "format": "position.inverseMass.v1"
+          }
+        },
+        "fluid": {
+          "type": "string",
+          "const": "physics.fluid",
+          "x-publication": {
+            "format": "position.inverseMass.v1"
+          }
+        }
+      },
+      "required": [
+        "skinPalette",
+        "morphWeights",
+        "rigid",
+        "deformable",
+        "fluid"
+      ],
+      "additionalProperties": false
+    },
+    "ComputeDocument": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "studio-compute"
+        },
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "contract": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "compute": {
+          "$ref": "#/$defs/ComputePlan"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "contract",
+        "compute"
+      ],
+      "additionalProperties": false
+    },
+    "StartupContract": {
+      "type": "object",
+      "properties": {
+        "major": {
+          "type": "number",
+          "const": 1
+        },
+        "minor": {
+          "type": "number",
+          "const": 0
+        },
+        "startup": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "required": [
+        "major",
+        "minor",
+        "startup"
+      ],
+      "additionalProperties": false
+    },
+    "HostWindow": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "optional": {
+          "type": "boolean",
+          "default": true
+        },
+        "vsync": {
+          "type": "boolean",
+          "default": true
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true
+        },
+        "input": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "target",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "HostSurfaces": {
+      "type": "object",
+      "properties": {
+        "windows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HostWindow"
+          },
+          "maxItems": 32
+        },
+        "projectionTarget": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "windows"
+      ],
+      "additionalProperties": false
+    },
+    "LaunchExtent": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "LaunchDevice": {
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "x-launch": {
+            "option": "device",
+            "scope": "all",
+            "fallback": "auto"
+          }
+        },
+        "api": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 13
+            },
+            {
+              "type": "number",
+              "const": 14
+            }
+          ],
+          "x-launch": {
+            "option": "api",
+            "scope": "all",
+            "fallback": 14
+          }
+        },
+        "validate": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "validate",
+            "scope": "all"
+          }
+        },
+        "headless": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "headless",
+            "scope": "all"
+          }
+        },
+        "window": {
+          "$ref": "#/$defs/LaunchExtent",
+          "x-launch": {
+            "option": "window",
+            "scope": "display",
+            "fallback": "1440x850"
+          }
+        },
+        "xr": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "xr",
+            "scope": "display"
+          }
+        },
+        "noVsync": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "no-vsync",
+            "scope": "display"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchTasks": {
+      "type": "object",
+      "properties": {
+        "workers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32,
+          "x-launch": {
+            "option": "workers",
+            "fallback": "auto"
+          }
+        },
+        "parallelFrame": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "parallel-frame"
+          }
+        },
+        "pipelineSimulation": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "pipeline-simulation"
+          }
+        },
+        "prewarm": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "prewarm"
+          }
+        },
+        "prewarmFrames": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "prewarm-frames"
+          }
+        },
+        "foregroundAssets": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "foreground-assets"
+          }
+        },
+        "budgetUs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000,
+          "x-launch": {
+            "option": "budget-us",
+            "scope": "renderer",
+            "fallback": "unlimited"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchPlayback": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "$ref": "#/$defs/PresetName",
+          "x-launch": {
+            "option": "preset"
+          }
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000,
+          "x-launch": {
+            "option": "frames",
+            "scope": "all",
+            "fallback": "auto"
+          }
+        },
+        "warmup": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000,
+          "x-launch": {
+            "option": "warmup",
+            "scope": "all",
+            "fallback": 0
+          }
+        },
+        "loop": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "loop",
+            "opposite": "no-loop",
+            "fallback": "auto"
+          }
+        },
+        "prepareLoop": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "prepare-loop"
+          }
+        },
+        "paused": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "paused"
+          }
+        },
+        "watch": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "watch",
+            "scope": "display"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchScene": {
+      "type": "object",
+      "properties": {
+        "avatar": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "avatar"
+          }
+        },
+        "shaders": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "spv"
+          }
+        },
+        "size": {
+          "$ref": "#/$defs/LaunchExtent",
+          "x-launch": {
+            "option": "size",
+            "fallback": "1280x720"
+          }
+        },
+        "shadow": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 8192,
+          "x-launch": {
+            "option": "shadow",
+            "fallback": 2048
+          }
+        },
+        "samples": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 1
+            },
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 4
+            },
+            {
+              "type": "number",
+              "const": 8
+            }
+          ],
+          "x-launch": {
+            "option": "samples",
+            "fallback": "auto"
+          }
+        },
+        "ipd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.12,
+          "x-launch": {
+            "option": "ipd",
+            "fallback": "auto"
+          }
+        },
+        "view": {
+          "$ref": "#/$defs/RuntimeView",
+          "x-launch": {
+            "option": "view",
+            "fallback": "left"
+          }
+        },
+        "style": {
+          "$ref": "#/$defs/RuntimeStyle",
+          "x-launch": {
+            "option": "style",
+            "fallback": "natural"
+          }
+        },
+        "hostState": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "host-state"
+          }
+        },
+        "interpolatePhysics": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "interpolate-physics"
+          }
+        },
+        "cpu": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "cpu"
+          }
+        },
+        "pad": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "pad"
+          }
+        },
+        "fluid": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "fluid"
+          }
+        },
+        "proxy": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "proxy"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32767
+    },
+    "RuntimeView": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right",
+        "pair",
+        "anaglyph"
+      ]
+    },
+    "RuntimeStyle": {
+      "type": "string",
+      "enum": [
+        "natural",
+        "warm",
+        "ink",
+        "silver"
+      ]
+    },
+    "LaunchCapture": {
+      "type": "object",
+      "properties": {
+        "disabled": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "no-capture"
+          }
+        },
+        "folder": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "capture"
+          }
+        },
+        "photoEvery": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000,
+          "x-launch": {
+            "option": "photo-every"
+          }
+        },
+        "photoHz": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 480,
+          "x-launch": {
+            "option": "photo-hz"
+          }
+        },
+        "photoWarmup": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000,
+          "x-launch": {
+            "option": "photo-warmup",
+            "fallback": 0
+          }
+        },
+        "diskMiBPerSecond": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "x-launch": {
+            "option": "disk-mib-s",
+            "fallback": 0
+          }
+        },
+        "exact": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "exact"
+          }
+        },
+        "depth": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "depth"
+          }
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000,
+          "x-launch": {
+            "option": "every",
+            "fallback": 1
+          }
+        },
+        "sequence": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "sequence"
+          }
+        },
+        "shot": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "shot"
+          }
+        },
+        "desktopShot": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "desktop-shot"
+          }
+        },
+        "readback": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "readback",
+            "scope": "gpu"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchInput": {
+      "type": "object",
+      "properties": {
+        "bindings": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "bindings",
+            "scope": "renderer"
+          }
+        },
+        "ipc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "x-launch": {
+            "option": "ipc"
+          }
+        },
+        "commandLog": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "command-log"
+          }
+        },
+        "commandReplay": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "command-replay"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchDiagnostics": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "boolean",
+          "x-launch": {
+            "option": "profile",
+            "scope": "all"
+          }
+        },
+        "metrics": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "metrics",
+            "scope": "all"
+          }
+        },
+        "saveProgram": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "save-program"
+          }
+        },
+        "events": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "events"
+          }
+        },
+        "inputLog": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "input-log"
+          }
+        },
+        "views": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "views"
+          }
+        },
+        "probes": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "probes"
+          }
+        },
+        "actors": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "actors"
+          }
+        },
+        "palmAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "palm-audit"
+          }
+        },
+        "limbAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "limb-audit"
+          }
+        },
+        "meshAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "mesh-audit"
+          }
+        },
+        "solidAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "solid-audit"
+          }
+        },
+        "stageAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "stage-audit"
+          }
+        },
+        "fingerAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "finger-audit"
+          }
+        },
+        "digitAudit": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "digit-audit"
+          }
+        },
+        "joints": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "joints"
+          }
+        },
+        "bodies": {
+          "$ref": "#/$defs/LaunchPath",
+          "x-launch": {
+            "option": "bodies"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchEvent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "frequencyHz": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 480
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "LaunchEvents": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LaunchEvent"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "HostLaunch": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "$ref": "#/$defs/LaunchDevice"
+        },
+        "tasks": {
+          "$ref": "#/$defs/LaunchTasks"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockRequest"
+        },
+        "playback": {
+          "$ref": "#/$defs/LaunchPlayback"
+        },
+        "scene": {
+          "$ref": "#/$defs/LaunchScene"
+        },
+        "capture": {
+          "$ref": "#/$defs/LaunchCapture"
+        },
+        "diagnostics": {
+          "$ref": "#/$defs/LaunchDiagnostics"
+        },
+        "input": {
+          "$ref": "#/$defs/LaunchInput"
+        },
+        "events": {
+          "$ref": "#/$defs/LaunchEvents"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RendererPort": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "unit",
+        "port"
+      ],
+      "additionalProperties": false
+    },
+    "RendererTableSample": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4194304
+        }
+      },
+      "required": [
+        "t",
+        "words"
+      ],
+      "additionalProperties": false
+    },
+    "RendererTable": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 16384
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererTableSample"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "stride",
+        "samples"
+      ],
+      "additionalProperties": false
+    },
+    "RendererImageSample": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/DriveSeconds"
+        },
+        "file": {
+          "$ref": "#/$defs/LaunchPath"
+        },
+        "firstMip": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "t",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "RendererImage": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererImageSample"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "budgetBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "samples"
+      ],
+      "additionalProperties": false
+    },
+    "RendererColumn": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "layout": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 16384
+        },
+        "countPort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "column",
+        "layout",
+        "stride"
+      ],
+      "additionalProperties": false
+    },
+    "RendererRowEdit": {
+      "type": "object",
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "space": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "tick",
+        "column",
+        "space",
+        "owner"
+      ],
+      "additionalProperties": false
+    },
+    "RendererRuntime": {
+      "type": "object",
+      "properties": {
+        "program": {
+          "$ref": "#/$defs/LaunchPath"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererColumn"
+          },
+          "maxItems": 4096
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererRowEdit"
+          },
+          "maxItems": 65536
+        }
+      },
+      "required": [
+        "program",
+        "columns"
+      ],
+      "additionalProperties": false
+    },
+    "RendererActor": {
+      "type": "object",
+      "properties": {
+        "skeleton": {
+          "$ref": "#/$defs/SkeletonInput"
+        },
+        "instanceOf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "height": {
+          "type": "number",
+          "default": 1.72,
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "feet": {
+          "$ref": "#/$defs/Position"
+        },
+        "yaw": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0
+        }
+      },
+      "required": [
+        "skeleton"
+      ],
+      "additionalProperties": false
+    },
+    "RendererCast": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 3600
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererActor"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "unit",
+        "prefix",
+        "duration",
+        "actors"
+      ],
+      "additionalProperties": false
+    },
+    "RendererHeadset": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "order"
+      ],
+      "additionalProperties": false
+    },
+    "RendererSurface": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 268435455
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "RendererReaction": {
+      "type": "object",
+      "properties": {
+        "space": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "body": {
+          "$ref": "#/$defs/BodyName"
+        }
+      },
+      "required": [
+        "space",
+        "owner",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "RendererFeedback": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererReaction"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "RendererPhysics": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "fixedHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 480
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 3600
+        },
+        "world": {
+          "$ref": "#/$defs/WorldInput"
+        },
+        "deformable": {
+          "$ref": "#/$defs/RendererSurface"
+        },
+        "fluid": {
+          "$ref": "#/$defs/RendererSurface"
+        },
+        "feedback": {
+          "$ref": "#/$defs/RendererFeedback"
+        }
+      },
+      "required": [
+        "unit",
+        "port",
+        "fixedHz",
+        "duration",
+        "world"
+      ],
+      "additionalProperties": false
+    },
+    "RendererBindings": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "studio-renderer-bindings"
+        },
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererTable"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererImage"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "runtime": {
+          "$ref": "#/$defs/RendererRuntime"
+        },
+        "casts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererCast"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "headset": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RendererHeadset"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "physics": {
+          "$ref": "#/$defs/RendererPhysics"
+        }
+      },
+      "required": [
+        "format",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "DeviceWords": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "SharedBufferInfo": {
+      "type": "object",
+      "properties": {
+        "deviceUUID": {
+          "$ref": "#/$defs/DeviceWords"
+        },
+        "driverUUID": {
+          "$ref": "#/$defs/DeviceWords"
+        },
+        "capacityBytes": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 4294967292
+        },
+        "allocationBytes": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 9007199254740991
+        },
+        "memoryTypeIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        }
+      },
+      "required": [
+        "deviceUUID",
+        "driverUUID",
+        "capacityBytes",
+        "allocationBytes",
+        "memoryTypeIndex"
+      ],
+      "additionalProperties": false
+    },
+    "SharedPoint": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "SharedReceipt": {
+      "type": "object",
+      "properties": {
+        "ready": {
+          "$ref": "#/$defs/SharedPoint"
+        },
+        "state": {
+          "$ref": "#/$defs/SharedState"
+        }
+      },
+      "required": [
+        "ready",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "SharedState": {
+      "type": "string",
+      "enum": [
+        "empty",
+        "offered",
+        "submitted",
+        "discarded"
+      ]
+    },
+    "RuntimeCamera": {
+      "type": "object",
+      "properties": {
+        "yawRadians": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "pitchRadians": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.27,
+          "maximum": 3.8
+        },
+        "exposureEv": {
+          "type": "number",
+          "minimum": -16,
+          "maximum": 16
+        }
+      },
+      "required": [
+        "yawRadians",
+        "pitchRadians",
+        "zoom",
+        "exposureEv"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeSource": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "provider": {
+          "$ref": "#/$defs/RuntimeProvider"
+        },
+        "channel": {
+          "$ref": "#/$defs/RuntimeChannel"
+        },
+        "writable": {
+          "type": "boolean"
+        },
+        "claimed": {
+          "type": "boolean"
+        },
+        "latest": {
+          "$ref": "#/$defs/RuntimeStamp"
+        }
+      },
+      "required": [
+        "source",
+        "provider",
+        "channel",
+        "writable",
+        "claimed"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeProvider": {
+      "type": "string",
+      "enum": [
+        "desktop",
+        "xr",
+        "process"
+      ]
+    },
+    "RuntimeChannel": {
+      "type": "string",
+      "enum": [
+        "camera",
+        "right",
+        "left"
+      ]
+    },
+    "RuntimeEntity": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "RuntimeWords": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295
+      },
+      "minItems": 16,
+      "maxItems": 16
+    },
+    "RuntimeParcel": {
+      "type": "object",
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/RuntimeEntity"
+        },
+        "words": {
+          "$ref": "#/$defs/RuntimeWords"
+        }
+      },
+      "required": [
+        "words"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimePort": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "x-inline": true
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "x-inline": true
+        },
+        "kind": {
+          "$ref": "#/$defs/RuntimePortKind"
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "readable": {
+          "type": "boolean"
+        },
+        "writable": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sequence": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "timeUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "value": {
+          "$ref": "#/$defs/RuntimeParcel"
+        },
+        "correlation": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "deviceSlots": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "lease": {
+          "$ref": "#/$defs/SharedReceipt"
+        }
+      },
+      "required": [
+        "port",
+        "name",
+        "format",
+        "kind",
+        "stride",
+        "capacity",
+        "readable",
+        "writable",
+        "count",
+        "sequence",
+        "timeUs"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimePortKind": {
+      "type": "string",
+      "enum": [
+        "component",
+        "event",
+        "command",
+        "resource"
+      ]
+    },
+    "RuntimeBus": {
+      "type": "object",
+      "properties": {
+        "world": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "systems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "ports": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "delivered": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "refused": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "events": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "commands": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "mutations": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "publications": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "dropped": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "copiedBytes": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "reservedBytes": {
+          "$ref": "#/$defs/RuntimeCounter"
+        }
+      },
+      "required": [
+        "world",
+        "systems",
+        "ports",
+        "pending",
+        "delivered",
+        "refused",
+        "events",
+        "commands",
+        "mutations",
+        "publications",
+        "dropped",
+        "copiedBytes",
+        "reservedBytes"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeReceipt": {
+      "type": "object",
+      "properties": {
+        "ticket": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "sequence": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "frame": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "tick": {
+          "$ref": "#/$defs/RuntimeCounter"
+        }
+      },
+      "required": [
+        "ticket",
+        "port"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeCommand": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "op": {
+          "$ref": "#/$defs/RuntimeOp"
+        },
+        "epoch": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "sampleUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "ttlMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "intervalMs": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60000
+        },
+        "view": {
+          "$ref": "#/$defs/RuntimeView"
+        },
+        "style": {
+          "$ref": "#/$defs/RuntimeStyle"
+        },
+        "camera": {
+          "$ref": "#/$defs/RuntimeCamera"
+        },
+        "source": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "pose": {
+          "$ref": "#/$defs/RuntimePose"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "value": {
+          "$ref": "#/$defs/RuntimeParcel"
+        },
+        "ticket": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "op"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeOp": {
+      "type": "string",
+      "enum": [
+        "status",
+        "subscribe",
+        "unsubscribe",
+        "pause",
+        "play",
+        "restart",
+        "reload",
+        "view",
+        "style",
+        "capture",
+        "record",
+        "stopRecording",
+        "claim",
+        "camera",
+        "release",
+        "source",
+        "pose",
+        "port",
+        "send",
+        "receipt"
+      ]
+    },
+    "RuntimePublication": {
+      "type": "object",
+      "properties": {
+        "world": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "generation": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "sequence": {
+          "$ref": "#/$defs/RuntimeCounter"
+        }
+      },
+      "required": [
+        "world",
+        "generation",
+        "sequence"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeSolved": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/RuntimeStamp"
+        },
+        "firstTick": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "lastTick": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "pressed": {
+          "type": "boolean"
+        },
+        "cancelled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "input",
+        "firstTick",
+        "lastTick",
+        "pressed",
+        "cancelled"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeFrame": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "presentation": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "tick": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "sampleSeconds": {
+          "type": "number"
+        },
+        "simulationSeconds": {
+          "type": "number"
+        },
+        "displaySeconds": {
+          "type": "number"
+        },
+        "presented": {
+          "type": "boolean"
+        },
+        "cpuMs": {
+          "type": "number"
+        },
+        "waitMs": {
+          "type": "number"
+        },
+        "physicsMs": {
+          "type": "number"
+        },
+        "prepareMs": {
+          "type": "number"
+        },
+        "recordMs": {
+          "type": "number"
+        },
+        "inputAgeMs": {
+          "type": "number"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/RuntimePublication"
+        },
+        "raw": {
+          "$ref": "#/$defs/RuntimePublication"
+        },
+        "camera": {
+          "$ref": "#/$defs/RuntimeStamp"
+        },
+        "right": {
+          "$ref": "#/$defs/RuntimeStamp"
+        },
+        "left": {
+          "$ref": "#/$defs/RuntimeStamp"
+        },
+        "solved": {
+          "$ref": "#/$defs/RuntimeSolved"
+        }
+      },
+      "required": [
+        "frame",
+        "presentation",
+        "tick",
+        "sampleSeconds",
+        "simulationSeconds",
+        "displaySeconds",
+        "presented",
+        "cpuMs",
+        "waitMs",
+        "physicsMs",
+        "prepareMs",
+        "recordMs",
+        "inputAgeMs"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeGpu": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "totalMs": {
+          "type": "number"
+        },
+        "uploadBytes": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "readbackBytes": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "draws": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "frame",
+        "totalMs",
+        "uploadBytes",
+        "readbackBytes",
+        "draws"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeCaptures": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "written": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "dropped": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "failed": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "pending": {
+          "$ref": "#/$defs/RuntimeCounter"
+        }
+      },
+      "required": [
+        "requested",
+        "written",
+        "dropped",
+        "failed",
+        "pending"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeStatus": {
+      "type": "object",
+      "properties": {
+        "paused": {
+          "type": "boolean"
+        },
+        "recording": {
+          "type": "boolean"
+        },
+        "captureEnabled": {
+          "type": "boolean"
+        },
+        "desktop": {
+          "type": "boolean"
+        },
+        "xr": {
+          "type": "boolean"
+        },
+        "realtime": {
+          "type": "boolean"
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "view": {
+          "$ref": "#/$defs/RuntimeView"
+        },
+        "style": {
+          "$ref": "#/$defs/RuntimeStyle"
+        },
+        "cameraOwned": {
+          "type": "boolean"
+        },
+        "cameraSampleUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "reloadRequested": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "reloadWaiting": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "reloadApplied": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "reloadFailed": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "captures": {
+          "$ref": "#/$defs/RuntimeCaptures"
+        },
+        "sample": {
+          "$ref": "#/$defs/RuntimeFrame"
+        },
+        "gpu": {
+          "$ref": "#/$defs/RuntimeGpu"
+        },
+        "sourceCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "inputTake": {
+          "type": "boolean"
+        },
+        "bus": {
+          "$ref": "#/$defs/RuntimeBus"
+        }
+      },
+      "required": [
+        "paused",
+        "recording",
+        "captureEnabled",
+        "desktop",
+        "xr",
+        "realtime",
+        "suspended",
+        "view",
+        "style",
+        "cameraOwned",
+        "reloadRequested",
+        "reloadApplied",
+        "reloadFailed",
+        "sourceCount",
+        "inputTake"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeReply": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "result": {
+          "$ref": "#/$defs/RuntimeResult"
+        },
+        "clockUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "epoch": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "status": {
+          "$ref": "#/$defs/RuntimeStatus"
+        },
+        "source": {
+          "$ref": "#/$defs/RuntimeSource"
+        },
+        "accepted": {
+          "$ref": "#/$defs/RuntimeStamp"
+        },
+        "port": {
+          "$ref": "#/$defs/RuntimePort"
+        },
+        "receipt": {
+          "$ref": "#/$defs/RuntimeReceipt"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "result",
+        "clockUs"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeResult": {
+      "type": "string",
+      "enum": [
+        "snapshot",
+        "applied",
+        "queued",
+        "invalid",
+        "duplicate",
+        "stale",
+        "expired",
+        "disabled",
+        "busy",
+        "unowned"
+      ]
+    },
+    "CommandPoint": {
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "clockUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        }
+      },
+      "required": [
+        "connection",
+        "clockUs"
+      ],
+      "additionalProperties": false
+    },
+    "RecordedCommand": {
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "receivedUs": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "admitted": {
+          "$ref": "#/$defs/CommandPoint"
+        },
+        "command": {
+          "$ref": "#/$defs/RuntimeCommand"
+        },
+        "result": {
+          "$ref": "#/$defs/RuntimeResult"
+        },
+        "accepted": {
+          "$ref": "#/$defs/RuntimeStamp"
+        },
+        "receipt": {
+          "$ref": "#/$defs/RuntimeReceipt"
+        },
+        "delivered": {
+          "$ref": "#/$defs/RuntimeResult"
+        }
+      },
+      "required": [
+        "connection",
+        "receivedUs",
+        "admitted",
+        "command",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "CommandFrame": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "epoch": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "generation": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "inputTick": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "tick": {
+          "$ref": "#/$defs/RuntimeCounter"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "requests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "sample": {
+          "$ref": "#/$defs/CommandPoint"
+        },
+        "delivery": {
+          "$ref": "#/$defs/CommandPoint"
+        }
+      },
+      "required": [
+        "frame",
+        "epoch",
+        "generation",
+        "inputTick",
+        "tick",
+        "seconds",
+        "requests",
+        "delivery"
+      ],
+      "additionalProperties": false
+    },
+    "CommandProgram": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "CommandShutter": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "boolean"
+        },
+        "depth": {
+          "type": "boolean"
+        },
+        "photoEvery": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "photoWarmup": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "photoHz": {
+          "type": "number"
+        },
+        "events": {
+          "$ref": "#/$defs/LaunchEvents"
+        }
+      },
+      "required": [
+        "files",
+        "depth",
+        "photoEvery",
+        "photoWarmup",
+        "photoHz"
+      ],
+      "additionalProperties": false
+    },
+    "CommandContext": {
+      "type": "object",
+      "properties": {
+        "program": {
+          "$ref": "#/$defs/CommandProgram"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommandProgram"
+          },
+          "maxItems": 256
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimePort"
+          },
+          "maxItems": 32768
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockRequest"
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "noCapture": {
+          "type": "boolean"
+        },
+        "shutter": {
+          "$ref": "#/$defs/CommandShutter"
+        },
+        "style": {
+          "$ref": "#/$defs/RuntimeStyle"
+        },
+        "view": {
+          "$ref": "#/$defs/RuntimeView"
+        },
+        "cpu": {
+          "type": "boolean"
+        },
+        "pad": {
+          "type": "boolean"
+        },
+        "fluid": {
+          "type": "boolean"
+        },
+        "hostState": {
+          "type": "boolean"
+        },
+        "interpolate": {
+          "type": "boolean"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "shadow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "ipd": {
+          "type": "number"
+        },
+        "proxy": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "program",
+        "modules",
+        "ports",
+        "clock",
+        "frames",
+        "paused",
+        "loop",
+        "noCapture",
+        "style",
+        "view",
+        "cpu",
+        "pad",
+        "fluid",
+        "hostState",
+        "interpolate",
+        "width",
+        "height",
+        "shadow",
+        "samples",
+        "ipd",
+        "proxy"
+      ],
+      "additionalProperties": false
+    },
+    "CommandTake": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "context": {
+          "$ref": "#/$defs/CommandContext"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommandFrame"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecordedCommand"
+          },
+          "maxItems": 16384
+        }
+      },
+      "required": [
+        "version",
+        "context",
+        "frames",
+        "requests"
+      ],
+      "additionalProperties": false
+    },
+    "Action": {
+      "type": "string",
+      "enum": [
+        "pulse",
+        "capture",
+        "style",
+        "exposure"
+      ]
+    },
+    "ShapeKind": {
+      "type": "string",
+      "enum": [
+        "box",
+        "sphere",
+        "tube",
+        "mesh"
+      ]
+    },
+    "BehaviorResult": {
+      "type": "string",
+      "enum": [
+        "unmatched",
+        "applied",
+        "beforeStart",
+        "staleWorld",
+        "staleEpoch",
+        "replay",
+        "invalid"
+      ]
+    },
+    "BehaviorOp": {
+      "type": "string",
+      "enum": [
+        "scalar",
+        "flag",
+        "components",
+        "restore",
+        "capture"
+      ]
+    },
+    "ComputeOp": {
+      "type": "string",
+      "enum": [
+        "kernel",
+        "fill",
+        "copy",
+        "clearImage",
+        "transferImage",
+        "visibility"
+      ]
+    },
+    "GridMode": {
+      "type": "string",
+      "enum": [
+        "elements",
+        "groups",
+        "indirect"
+      ]
+    }
+  }
+}

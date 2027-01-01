@@ -1,0 +1,5 @@
+{
+  "$include":["../../../shaders/standard/output/shaders.json"],
+  "predictedEye":{"file":"Prediction.slang","entry":"predictedEye","stage":"vertex"},
+  "observeEye":{"file":"Prediction.slang","entry":"observeEye","stage":"fragment"}
+}

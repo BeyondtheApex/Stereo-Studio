@@ -1,0 +1,8 @@
+void emitCommand(uint vertices,uint first,int offset,uint indexed,uint2 result) {
+    command[0]=vertices;
+    command[1]=result.x;
+    command[2]=first;
+    command[3]=indexed!=0?asuint(offset):0;
+    if(indexed!=0)command[4]=0;
+    status[0]=result.y;
+}
