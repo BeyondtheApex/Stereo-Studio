@@ -1,4 +1,5 @@
 #include "renderer/Session.hpp"
+#include "renderer/modules/Library.hpp"
 #include "gpu/Device.hpp"
 #include "../../QueueGate.hpp"
 #include <algorithm>
@@ -245,4 +246,47 @@ void lifecycle(studio::Device& d,const std::filesystem::path& root){
 }
 void queueClocks(studio::Device& d,const std::filesystem::path& plan){
     clocks(d,plan,true);
+}
+
+void namedPasses(studio::Device& d,const std::filesystem::path& root){
+    constexpr auto path="filters/suite/pass.json";
+    auto mapped=[](const auto& code){
+        HMODULE image{};
+        ensure(GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(code->entry),&image),"Missing suite DLL");
+        return image;
+    };
+    auto a=modules::load(root,path,17,2,"pigment");
+    auto b=modules::load(root,path,18,3,"duet");
+    auto c=modules::load(root,path,17,2,"relay");
+    ensure(mapped(a)==mapped(b)&&mapped(b)==mapped(c)&&a->identity!=b->identity&&a->identity!=c->identity,
+           "Pass selection split the image or shared its state identity");
+    {
+        Session s(d,root/"pigment.session.ir.json");
+        const auto image=mapped(a);
+        a.reset();b.reset();c.reset();
+        auto frame=[&](uint32_t seq,uint32_t ordinal,uint32_t green){
+            s.advance({at(seq)});wait(d,s);
+            auto u=s.unit("view");
+            for(uint32_t eye=0;eye<2;++eye)check(s,u,*s.decision(u).receipt,eye,ordinal,green);
+        };
+        frame(1,1,7);frame(2,2,7);
+        // A second manifest with a different list of unused siblings still
+        // describes exactly the same binary and the same selected pass.
+        s.replace(root/"subset.session.ir.json");
+        ensure(s.costs(s.unit("view")).executor.extensions.retained==2,
+               "Unrelated declarations invalidated the active stream");
+        frame(3,3,7);
+        // Same instance ID, views, configuration, contract and query symbol.
+        // Only the selected member changes. Neither adoption path is valid.
+        s.replace(root/"glaze.session.ir.json");
+        const auto& costs=s.costs(s.unit("view")).executor.extensions;
+        ensure(costs.created==2&&!costs.retained&&!costs.remapped&&GetModuleHandleW(L"suite.dll")==image,
+               "Sibling retained a context or history, or reloaded the DLL");
+        frame(4,1,8);frame(5,2,8);
+        s.replace(root/"pigment.session.ir.json");
+        frame(6,1,7);
+    }
+    ensure(!GetModuleHandleW(L"suite.dll"),"Last named pass retained the DLL");
+    std::puts("One image, independent named histories, last lease retired");
 }

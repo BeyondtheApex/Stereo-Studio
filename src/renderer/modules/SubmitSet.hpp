@@ -24,7 +24,7 @@ class SubmitSet final {
     uint32_t slot{};
     std::span<Commands> frame(uint32_t);
 public:
-    SubmitSet(Device&,const Plan::Data&,uint32_t,PassCosts&,const SubmitSet*);
+    SubmitSet(Device&,const Plan::Data&,uint32_t,PassCosts&,Activation&,const SubmitSet*);
     ~SubmitSet();
     void mount(gpu::Resources&,std::span<const gpu::Resources::Index>);
     void allocate(uint32_t,VkCommandPool,VkCommandBuffer);

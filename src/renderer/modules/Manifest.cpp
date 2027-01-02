@@ -89,27 +89,17 @@ fs::path local(const fs::path& root,std::string_view name){
     return file;
 }
 
-Package read(const fs::path& root,Key manifest,std::uint32_t contract,std::uint32_t configVersion)try{
-    validatePath(manifest);
-    const auto file=local(root,manifest);
-    const auto bytes=core::Document::readSource(file,65536);
-    const auto m=core::Document::parse(bytes);
-    exact(m,{"format","version","name","abi","entry","contract","configVersion","platform","architecture",
-             "implementation","library","dependencies","views","requires","failure"},"render pass manifest");
-    check(m["format"]=="studio-render-pass"&&version(m["version"],"version")==1,"Unsupported render pass manifest");
-    check(m["platform"]=="windows"&&m["architecture"]=="x64","Unsupported platform or architecture");
-    Package result;
-    result.folder=file.parent_path();
-    auto& meta=result.metadata;
+static PassInfo declaration(const Json& m,bool named){
+    PassInfo meta;
+    meta.named=named;
     meta.abi=version(m["abi"],"ABI");
-    meta.submitted=m["entry"]=="studioSubmitPass";
-    check(meta.abi==1&&(meta.submitted||m["entry"]=="studioRenderPass"),"Incompatible render pass entry or ABI");
+    meta.submitted=m["entry"]==(named?"studioSubmitPassByName":"studioSubmitPass");
+    check(meta.abi==1&&(meta.submitted||m["entry"]==(named?"studioRenderPassByName":"studioRenderPass")),
+          "Incompatible render pass entry or ABI");
+    meta.entryName=m["entry"].get<std::string>();
     meta.name=token(m["name"],"render pass name");
-    meta.implementation=token(m["implementation"],"implementation");
     meta.contract=version(m["contract"],"contract");
     meta.configVersion=version(m["configVersion"],"configuration version");
-    check(meta.contract==contract,"Incompatible port contract");
-    check(meta.configVersion==configVersion,"Incompatible configuration version");
     check(m["failure"]=="reject","Unsupported render pass failure policy");
     const auto& views=m["views"];
     exact(views,{"mode","maxBatch","history"},"views");
@@ -132,22 +122,71 @@ Package read(const fs::path& root,Key manifest,std::uint32_t contract,std::uint3
               "Missing external memory or fence declaration, or mixed transports");
         meta.opaqueWin32=opaque;
     }
+    return meta;
+}
+
+Package read(const fs::path& root,Key manifest)try{
+    validatePath(manifest);
+    const auto file=local(root,manifest);
+    const auto bytes=core::Document::readSource(file,65536);
+    auto m=core::Document::parse(bytes);
+    check(m.is_object()&&m.contains("version"),"Invalid render pass manifest");
+    const auto format=version(m["version"],"version");
+    Json passes;
+    if(format==1){
+        exact(m,{"format","version","name","abi","entry","contract","configVersion","platform","architecture",
+                 "implementation","library","dependencies","views","requires","failure"},"render pass manifest");
+    }else{
+        check(format==2,"Unsupported render pass manifest");
+        exact(m,{"format","version","platform","architecture","implementation","library","dependencies","passes"},
+              "render pass manifest");
+        passes=std::move(m["passes"]);
+        m.erase("passes");
+        check(passes.is_array()&&!passes.empty(),"Expected a nonempty render pass list");
+    }
+    Package result;
+    result.folder=file.parent_path();
+    auto& meta=result.info;
+    check(m["format"]=="studio-render-pass","Unsupported render pass manifest");
+    check(m["platform"]=="windows"&&m["architecture"]=="x64","Unsupported platform or architecture");
+    meta.implementation=token(m["implementation"],"implementation");
     std::set<std::string> files;
     meta.library=binary(m["library"],false,files);
     const auto& dependencies=m["dependencies"];
     check(dependencies.is_array()&&dependencies.size()<=64,"Invalid render pass dependencies");
     for(const auto& dep:dependencies)meta.dependencies.push_back(binary(dep,true,files));
     meta.manifestDigest=fingerprint(bytes);
-    // Reuse is independent of whitespace, project location and a file's
-    // modification time. Include every loader decision, not just the main DLL.
-    meta.identity=fingerprint(m.dump());
+    // A v2 image is identified by shared installation data. Editing another
+    // member must not split the DLL or reset an unchanged temporal stream.
+    meta.packageIdentity=fingerprint(m.dump());
+    auto add=[&](const Json& item){
+        auto pass=declaration(item,format==2);
+        pass.identity=pass.named?fingerprint(meta.packageIdentity+item.dump()):meta.packageIdentity;
+        const auto [it,inserted]=result.passes.try_emplace(pass.name,std::move(pass));
+        check(inserted,"Duplicate render pass "+it->first);
+    };
+    if(format==1)add(m);
+    else for(const auto& item:passes){
+        exact(item,{"name","abi","entry","contract","configVersion","views","requires","failure"},"pass");
+        add(item);
+    }
     return result;
 }catch(const std::exception& error){
     throw std::invalid_argument("Render pass "+std::string(manifest)+": "+error.what());
 }
+
+Metadata Package::select(Key name,std::uint32_t contract,std::uint32_t configVersion)const{
+    if(name.empty()&&passes.size()==1&&!passes.begin()->second.named)name=passes.begin()->first;
+    const auto it=passes.find(name);
+    check(it!=passes.end(),"Unknown render pass "+std::string(name));
+    const auto& pass=it->second;
+    check(pass.contract==contract,"Incompatible port contract");
+    check(pass.configVersion==configVersion,"Incompatible configuration version");
+    return {pass,info};
+}
 } // namespace detail
 
-Metadata describe(const fs::path& root,Key manifest,std::uint32_t contract,std::uint32_t configVersion){
-    return detail::read(root,manifest,contract,configVersion).metadata;
+Metadata describe(const fs::path& root,Key manifest,std::uint32_t contract,std::uint32_t configVersion,Key name){
+    return detail::read(root,manifest).select(name,contract,configVersion);
 }
 } // namespace studio::render::modules

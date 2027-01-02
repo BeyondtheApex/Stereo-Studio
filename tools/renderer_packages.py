@@ -35,16 +35,15 @@ def version(value, maximum=0xffffffff):
     return type(value) in (int, float) and 1 <= value <= maximum and int(value) == value
 
 
-def validate(meta, contract, config):
-    """Keep packaging independent of the SDK, Node and the machine that will load the DLLs."""
-    fields = {"format", "version", "name", "abi", "entry", "contract", "configVersion", "platform",
-              "architecture", "implementation", "library", "dependencies", "views", "requires", "failure"}
-    check(isinstance(meta, dict) and set(meta) == fields and meta["format"] == "studio-render-pass" and
-          version(meta["version"], 1) and version(meta["abi"], 1) and meta["entry"] in ("studioRenderPass", "studioSubmitPass") and
-          meta["platform"] == "windows" and meta["architecture"] == "x64" and meta["failure"] == "reject" and
-          token(meta["name"]) and token(meta["implementation"]), "Invalid render pass manifest")
-    check(version(contract) and version(config) and version(meta["contract"]) and version(meta["configVersion"]) and
-          meta["contract"] == contract and meta["configVersion"] == config, "Incompatible render pass contract")
+COMMON = {"format", "version", "platform", "architecture", "implementation", "library", "dependencies"}
+PASS_FIELDS = {"name", "abi", "entry", "contract", "configVersion", "views", "requires", "failure"}
+
+
+def declaration(meta, named):
+    entries = ("studioRenderPassByName", "studioSubmitPassByName") if named else ("studioRenderPass", "studioSubmitPass")
+    check(version(meta["abi"], 1) and meta["entry"] in entries, "Incompatible render pass entry or ABI")
+    check(meta["failure"] == "reject" and token(meta["name"]) and version(meta["contract"]) and
+          version(meta["configVersion"]), "Invalid render pass declaration")
     views = meta["views"]
     check(isinstance(views, dict) and set(views) == {"mode", "maxBatch", "history"} and
           views["mode"] in ("independent", "single", "batch") and type(views["history"]) is bool and
@@ -52,10 +51,28 @@ def validate(meta, contract, config):
     required = meta["requires"]
     check(isinstance(required, list) and len(required) <= 64 and all(token(v, 255) for v in required)
           and len(set(required)) == len(required), "Invalid render pass requirements")
-    if meta["entry"] == "studioSubmitPass":
+    if meta["entry"] == entries[1]:
         pairs = ({"D3D12_RESOURCE", "D3D12_FENCE"}, {"OPAQUE_WIN32_MEMORY", "OPAQUE_WIN32_TIMELINE"})
         check((set(required) & (pairs[0] | pairs[1])) in pairs,
               "Missing external memory or fence declaration, or mixed transports")
+
+
+def catalog(meta):
+    """Keep packaging independent of the SDK, Node and the machine that will load the DLLs."""
+    check(isinstance(meta, dict) and version(meta.get("version"), 2), "Invalid render pass manifest")
+    named = meta["version"] == 2
+    check(set(meta) == COMMON | ({"passes"} if named else PASS_FIELDS) and meta["format"] == "studio-render-pass" and
+          meta["platform"] == "windows" and meta["architecture"] == "x64" and token(meta["implementation"]),
+          "Invalid render pass manifest")
+    passes = meta["passes"] if named else [meta]
+    check(isinstance(passes, list) and passes, "Expected a nonempty render pass list")
+    by_name = {}
+    for item in passes:
+        if named:
+            check(isinstance(item, dict) and set(item) == PASS_FIELDS, "Invalid pass fields")
+        declaration(item, named)
+        check(item["name"] not in by_name, f"Duplicate render pass {item['name']}")
+        by_name[item["name"]] = item
     check(isinstance(meta["dependencies"], list) and len(meta["dependencies"]) <= 64, "Invalid dependencies")
     names = set()
     for i, binary in enumerate((meta["library"], *meta["dependencies"])):
@@ -71,7 +88,20 @@ def validate(meta, contract, config):
         name = binary["file"].lower()
         check(name not in names, f"Duplicate render pass DLL {name}")
         names.add(name)
-    return meta
+    return by_name
+
+
+def select(by_name, name, contract, config):
+    check(token(name) and name in by_name, f"Unknown render pass {name}")
+    item = by_name[name]
+    check(version(contract) and item["contract"] == contract, "Incompatible render pass port contract")
+    check(version(config) and item["configVersion"] == config, "Incompatible render pass configuration version")
+    return item
+
+
+def validate(meta, contract, config, name=None):
+    by_name = catalog(meta)
+    return {**meta, **select(by_name, meta.get("name") if name is None else name, contract, config)}
 
 
 def manifest_path(name):
@@ -125,8 +155,8 @@ def passes(ir, parent, sink=None, prefix=""):
             if name not in manifests:
                 source = local(parent, name).resolve(strict=True)
                 file = include(name, source)
-                meta = validate(document(file, 65536), spec["contract"], spec["configVersion"])
-                manifests[name] = meta
+                meta = document(file, 65536)
+                manifests[name] = catalog(meta)
                 main = meta["library"]["file"].lower()
                 implementations.add(main)
                 declared = {item["file"].lower() for item in meta["dependencies"]}
@@ -148,18 +178,24 @@ def passes(ir, parent, sink=None, prefix=""):
                     check(target.stat().st_size <= 256 << 20 and total <= 1 << 30, "Oversized render pass DLLs")
                     check(sha(target) == binary["sha256"], f"Render pass digest mismatch: {dll}")
                     binaries[dll] = dict(file=prefix+member, sha256=binary["sha256"], imports=imports(target, declared))
-                records[name] = dict(name=meta["name"], implementation=meta["implementation"],
-                                     sha256=sha(file), binaries=binaries)
-            meta = manifests[name]
-            check(spec.get("execution", "host") == ("external" if meta["entry"] == "studioSubmitPass" else "host"),
-                  "Mismatched execution mode")
-            check(spec["name"] == meta["name"] and version(spec["contract"]) and version(spec["configVersion"])
-                  and spec["contract"] == meta["contract"] and spec["configVersion"] == meta["configVersion"]
-                  and spec["views"] == meta["views"] and type(spec["views"]["history"]) is bool and
+                records[name] = dict(implementation=meta["implementation"], sha256=sha(file), binaries=binaries)
+                if meta["version"] == 1:
+                    records[name]["name"] = meta["name"]
+                else:
+                    records[name]["names"] = set()
+            item = select(manifests[name], spec["name"], spec["contract"], spec["configVersion"])
+            submitted = item["entry"] in ("studioSubmitPass", "studioSubmitPassByName")
+            check(spec.get("execution", "host") == ("external" if submitted else "host"), "Mismatched execution mode")
+            check(spec["views"] == item["views"] and type(spec["views"]["history"]) is bool and
                   version(spec["views"]["maxBatch"]), "Incompatible render pass reference")
+            if "names" in records[name]:
+                records[name]["names"].add(item["name"])
         except (KeyError, TypeError, ValueError, OSError) as e:
             raise ValueError(f"Render pass {site}: {e}") from e
     check(not implementations.intersection(helpers), "Render pass dependency collides with an implementation")
+    for record in records.values():
+        if "names" in record:
+            record["names"] = sorted(record["names"])
     return records
 
 
@@ -257,7 +293,7 @@ def main():
     action.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     info = verify(args.source) if args.verify else freeze(args.source, args.out, args.notice)
-    print(f"Verified {len(info['files'])} files, {len(info['passes'])} render passes, {PROGRAM}")
+    print(f"Verified {len(info['files'])} files, {len(info['passes'])} render pass packages, {PROGRAM}")
 
 
 if __name__ == "__main__":

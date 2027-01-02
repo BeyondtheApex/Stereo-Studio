@@ -47,8 +47,8 @@ struct Module {
     const StudioRenderPassApi* api;
     explicit Module(std::shared_ptr<const Library> library):code(std::move(library)){
         const auto& m=*code;
-        auto query=reinterpret_cast<StudioRenderPassEntry>(m.entry);
-        api=query(STUDIO_RENDER_PASS_ABI);
+        api=m.named?reinterpret_cast<StudioRenderPassByNameEntry>(m.entry)(STUDIO_RENDER_PASS_ABI,m.name.c_str()):
+                    reinterpret_cast<StudioRenderPassEntry>(m.entry)(STUDIO_RENDER_PASS_ABI);
         require(api&&m.abi==STUDIO_RENDER_PASS_ABI&&api->size>=sizeof(StudioRenderPassApi)&&api->abi==m.abi&&
                 api->create&&api->record&&api->commit&&api->destroy,m.name+" / incompatible recording ABI");
         require(api->name&&m.name==api->name&&api->contract==m.contract&&api->configVersion==m.configVersion,
@@ -319,8 +319,9 @@ struct PassSet::Node {
 
 PassSet::PassSet(Device& d,const Plan::Data& plan,uint32_t slots,const PassSet* prior):
     nodes(plan.ir.steps.size()){
-    if(plan.submitCount)queues=std::make_unique<SubmitSet>(d,plan,slots,stats,prior?prior->submitted():nullptr);
-    std::map<std::string,std::shared_ptr<const Module>> opened;
+    Activation libraries;
+    if(plan.submitCount)queues=std::make_unique<SubmitSet>(d,plan,slots,stats,libraries,prior?prior->submitted():nullptr);
+    std::map<std::pair<std::string,std::string>,std::shared_ptr<const Module>> opened;
     for(const auto& p:plan.work){
         if(!p.extension||p.extension->metadata.submitted)continue;
         const auto& step=std::get<RenderExternal>(plan.ir.steps[p.index].value);
@@ -329,15 +330,15 @@ PassSet::PassSet(Device& d,const Plan::Data& plan,uint32_t slots,const PassSet* 
         const auto label=step.name+" / "+step.instance+" / "+ext.name;
         for(const auto& need:meta.requirements)
             require(enabled(d,need),label+" / device capability not enabled: "+need);
-        auto& module=opened[ext.manifest];
+        auto& module=opened[{ext.manifest,ext.name}];
         if(!module){
             const auto start=Timer::now();
             try{
-                module=std::make_shared<Module>(load(p.extension->directory,ext.manifest,ext.contract,ext.configVersion));
+                module=std::make_shared<Module>(libraries.open(p.extension->directory,ext.manifest,meta));
             }catch(const std::exception& e){
                 throw std::runtime_error(label+" / activate: "+e.what());
             }
-            ++stats.libraries;stats.loadNs+=elapsed(start);
+            stats.loadNs+=elapsed(start);
         }
         require(module->code->manifestDigest==meta.manifestDigest&&module->code->identity==meta.identity,
                 label+" / manifest changed after planning");
@@ -348,6 +349,7 @@ PassSet::PassSet(Device& d,const Plan::Data& plan,uint32_t slots,const PassSet* 
         nodes[p.index]=std::make_unique<Node>(d,stats,plan,step,module,slots,old);
         active.push_back(nodes[p.index].get());
     }
+    stats.libraries=libraries.size();
 }
 PassSet::~PassSet()=default;
 bool PassSet::ready(uint32_t slot,TimelinePoint retired)const{

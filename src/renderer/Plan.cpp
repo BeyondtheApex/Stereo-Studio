@@ -137,6 +137,7 @@ struct Compiler {
     std::vector<Access>* current{};
     std::set<uint32_t> mutated,fixed;
     std::set<std::string> instances;
+    modules::Manifests manifests;
     bool host{};
     const RenderResource& resource(const RenderSlice& s,bool sample=false)const{
         require(s.index<data.ir.resources.size(),"Resource index out of range");
@@ -464,7 +465,7 @@ struct Compiler {
     }
     void add(Pass& p,const RenderExternal& step){
         unique(instances,step.instance);
-        p.extension=modules::validate(step,data.ir,std::filesystem::absolute(dir).parent_path().parent_path());
+        p.extension=modules::validate(step,data.ir,std::filesystem::absolute(dir).parent_path().parent_path(),manifests);
         for(const auto& binding:step.bindings)for(const auto& port:binding.ports){
             try{touch(port.view,accessOf(port.access));}
             catch(const std::exception& e){

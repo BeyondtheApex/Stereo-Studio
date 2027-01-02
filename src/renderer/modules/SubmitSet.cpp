@@ -29,8 +29,8 @@ struct Code {
     const StudioSubmitPassApi* api{};
     explicit Code(std::shared_ptr<const Library> image):library(std::move(image)){
         const auto& m=*library;
-        auto query=reinterpret_cast<StudioSubmitPassEntry>(m.entry);
-        api=query(STUDIO_SUBMIT_PASS_ABI);
+        api=m.named?reinterpret_cast<StudioSubmitPassByNameEntry>(m.entry)(STUDIO_SUBMIT_PASS_ABI,m.name.c_str()):
+                    reinterpret_cast<StudioSubmitPassEntry>(m.entry)(STUDIO_SUBMIT_PASS_ABI);
         require(m.submitted&&api&&api->size>=offsetof(StudioSubmitPassApi,inherit)&&api->abi==STUDIO_SUBMIT_PASS_ABI&&
                 m.abi==api->abi&&api->create&&api->submit&&api->releaseHandles&&api->commit&&
                 api->quiescent&&api->destroy,m.name+" / incompatible queue ABI");
@@ -308,9 +308,10 @@ struct SubmitSet::Node {
     }
 };
 
-SubmitSet::SubmitSet(Device& d,const Plan::Data& plan,uint32_t slots,PassCosts& costs,const SubmitSet* prior):
+SubmitSet::SubmitSet(Device& d,const Plan::Data& plan,uint32_t slots,PassCosts& costs,
+                     Activation& libraries,const SubmitSet* prior):
     device(d),stats(costs),byStep(plan.ir.steps.size()){
-    std::map<std::string,std::shared_ptr<Code>> opened;
+    std::map<std::pair<std::string,std::string>,std::shared_ptr<Code>> opened;
     uint32_t steps=0;
     bool adjacent=false;
     for(auto& p:plan.work){
@@ -323,11 +324,11 @@ SubmitSet::SubmitSet(Device& d,const Plan::Data& plan,uint32_t slots,PassCosts& 
                 require(need=="D3D12_RESOURCE"||need=="D3D12_FENCE"||
                         need=="OPAQUE_WIN32_MEMORY"||need=="OPAQUE_WIN32_TIMELINE"||enabled(d,need),
                         "Device capability not enabled: "+need);
-            auto& code=opened[ext.manifest];
+            auto& code=opened[{ext.manifest,ext.name}];
             if(!code){
                 auto start=Clock::now();
-                code=std::make_shared<Code>(load(p.extension->directory,ext.manifest,ext.contract,ext.configVersion));
-                ++stats.libraries;stats.loadNs+=duration(start);
+                code=std::make_shared<Code>(libraries.open(p.extension->directory,ext.manifest,m));
+                stats.loadNs+=duration(start);
             }
             require(code->library->manifestDigest==m.manifestDigest&&code->library->identity==m.identity,
                     "Manifest changed during activation");

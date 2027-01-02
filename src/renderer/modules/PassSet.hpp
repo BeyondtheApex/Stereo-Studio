@@ -1,6 +1,6 @@
 #pragma once
 #include "../Compiled.hpp"
-#include "Library.hpp"
+#include "Package.hpp"
 #include <memory>
 
 namespace studio::render::modules {
@@ -10,8 +10,9 @@ struct ExternalPlan {
     std::filesystem::path directory;
     Metadata metadata;
 };
+using Manifests=std::map<std::string,detail::Package>;
 std::shared_ptr<const ExternalPlan> validate(const wire::RenderExternal&,const wire::RendererIR&,
-                                             const std::filesystem::path& root);
+                                             const std::filesystem::path& root,Manifests&);
 bool same(const Plan::Data& before,const Plan::Data& next);
 
 class SubmitSet;

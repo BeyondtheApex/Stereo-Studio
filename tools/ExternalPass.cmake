@@ -22,7 +22,7 @@ studio_test_pass(pair STUDIO_PASS_BATCH 2 1 duet)
 studio_test_pass(common STUDIO_PASS_INDEPENDENT 1 0 common)
 studio_test_pass(replacement STUDIO_PASS_SINGLE 1 1 pigment)
 target_compile_definitions(studio_pass_replacement PRIVATE REPLACEMENT=1)
-add_library(studio_submit_opaque SHARED "${passCases}/Opaque.cpp" $<TARGET_OBJECTS:studio_pass_object>)
+add_library(studio_submit_opaque SHARED "${passCases}/Opaque.cpp" "${passCases}/Suite.cpp" $<TARGET_OBJECTS:studio_pass_object>)
 target_include_directories(studio_submit_opaque PRIVATE "${PROJECT_SOURCE_DIR}/src/renderer")
 target_compile_features(studio_submit_opaque PRIVATE cxx_std_20)
 target_compile_definitions(studio_submit_opaque PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -41,6 +41,12 @@ if(STUDIO_CONTRACT_NODE)
     "$<TARGET_FILE:studio_pass_single>" "$<TARGET_FILE:studio_pass_pair>"
     "$<TARGET_FILE:studio_pass_common>" "$<TARGET_FILE:studio_pass_replacement>")
   set_tests_properties(studio.renderer.external PROPERTIES TIMEOUT 360 ENVIRONMENT
+    "FRAME_WORK=${STUDIO_WORK};VULKAN_SDK=${SDK};VK_LAYER_VALIDATE_SYNC=1;VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC=1")
+  add_test(NAME studio.renderer.named_passes COMMAND Python3::Interpreter -B "${passCases}/named.py"
+    "${STUDIO_CONTRACT_NODE}" "$<TARGET_FILE:studio_render_pass>" "${CMAKE_CURRENT_BINARY_DIR}/named-plans"
+    "$<TARGET_FILE:studio_pass_single>" "$<TARGET_FILE:studio_pass_pair>"
+    "$<TARGET_FILE:studio_pass_common>" "$<TARGET_FILE:studio_pass_replacement>" "$<TARGET_FILE:studio_submit_opaque>")
+  set_tests_properties(studio.renderer.named_passes PROPERTIES TIMEOUT 240 ENVIRONMENT
     "FRAME_WORK=${STUDIO_WORK};VULKAN_SDK=${SDK};VK_LAYER_VALIDATE_SYNC=1;VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC=1")
 endif()
 if(STUDIO_CONTRACT_NODE)

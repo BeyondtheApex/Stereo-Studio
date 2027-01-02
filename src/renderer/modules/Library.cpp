@@ -108,7 +108,15 @@ struct Mapping {
 struct Library::Image {
     std::vector<std::shared_ptr<Mapping>> dependencies;
     std::shared_ptr<Mapping> implementation;
-    void* function{};
+    void* resolve(const Metadata& meta)const{
+        const auto module=implementation->module;
+        auto address=reinterpret_cast<void*>(GetProcAddress(module,meta.entryName.c_str()));
+        HMODULE source{};
+        check(address&&GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|
+            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(address),&source)&&
+            source==module,"Missing local "+meta.entryName+" entry in "+meta.library.file);
+        return address;
+    }
     ~Image(){
         std::lock_guard lock(registration());
         implementation.reset();
@@ -116,20 +124,20 @@ struct Library::Image {
     }
 };
 
-Library::Library(Metadata data,std::shared_ptr<Image> image,void* address):
-    Metadata(std::move(data)),owner(std::move(image)),entry(address){}
+Library::Library(Metadata data,std::shared_ptr<Image> image):
+    Metadata(std::move(data)),owner(std::move(image)),entry(owner->resolve(*this)){}
 
 std::shared_ptr<const Library> load(const fs::path& root,std::string_view manifest,
-                                    std::uint32_t contract,std::uint32_t configVersion)try{
-    auto package=detail::read(root,manifest,contract,configVersion);
-    auto& meta=package.metadata;
+                                    std::uint32_t contract,std::uint32_t configVersion,std::string_view name)try{
+    auto package=detail::read(root,manifest);
+    auto meta=package.select(name,contract,configVersion);
     std::lock_guard lock(registration());
     static std::unordered_map<std::string,std::weak_ptr<Library::Image>> generations;
     static std::unordered_map<std::string,std::weak_ptr<Mapping>> dependencies;
     const auto expired=[](const auto& item){return item.second.expired();};
     std::erase_if(generations,expired);
     std::erase_if(dependencies,expired);
-    auto image=generations[meta.identity].lock();
+    auto image=generations[meta.packageIdentity].lock();
 
     // Revalidate the selected files even on cache hits. A valid installation
     // in another directory must not hide an absent or damaged distribution.
@@ -195,16 +203,24 @@ std::shared_ptr<const Library> load(const fs::path& root,std::string_view manife
         };
         for(size_t i=0;i<count;++i)open(open,i);
         image->implementation=std::make_shared<Mapping>(stage,meta.library,main);
-        const auto module=image->implementation->module;
-        image->function=reinterpret_cast<void*>(GetProcAddress(module,meta.submitted?"studioSubmitPass":"studioRenderPass"));
-        HMODULE source{};
-        check(image->function&&GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|
-            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(image->function),&source)&&
-            source==module,(meta.submitted?"Missing local studioSubmitPass entry in ":"Missing local studioRenderPass entry in ")+meta.library.file);
-        generations[meta.identity]=image;
+        generations[meta.packageIdentity]=image;
     }
-    return std::shared_ptr<const Library>(new Library(std::move(meta),image,image->function));
+    return std::shared_ptr<const Library>(new Library(std::move(meta),image));
 }catch(const std::exception& error){
     throw std::runtime_error("Loading render pass "+std::string(manifest)+": "+error.what());
+}
+
+std::shared_ptr<const Library> Activation::open(const fs::path& root,const std::string& manifest,
+                                                 const Metadata& planned){
+    auto& first=opened[manifest];
+    if(!first){
+        first=load(root,manifest,planned.contract,planned.configVersion,planned.name);
+        images.insert(first->owner.get());
+    }
+    // Compare before invoking any entry. A plan and its replacement may even
+    // disagree on the query signature or on ownership of the queue.
+    check(first->manifestDigest==planned.manifestDigest,"Render pass manifest changed after planning: "+manifest);
+    if(first->identity==planned.identity)return first;
+    return std::shared_ptr<const Library>(new Library(planned,first->owner));
 }
 } // namespace studio::render::modules

@@ -120,9 +120,13 @@ typedef struct StudioRenderPassApi {
     int32_t (*inherit)(void* context, uint32_t view, const void* prior, uint32_t priorView);
 } StudioRenderPassApi;
 
-// Export one symbol named studioRenderPass. The returned, immutable table
-// lives until the library unloads. Return NULL for unsupported ABI versions.
+// Manifest v1 exports studioRenderPass. Tables are immutable until unload.
+// Return NULL for unsupported ABI versions.
 typedef const StudioRenderPassApi* (*StudioRenderPassEntry)(uint32_t abi);
+// Manifest v2 exports studioRenderPassByName for all host-recorded passes.
+// The exact, case-sensitive name is borrowed during this query. Return NULL
+// for unknown names. Each table and its callbacks must outlive every instance.
+typedef const StudioRenderPassApi* (*StudioRenderPassByNameEntry)(uint32_t abi, const char* name);
 #ifdef __cplusplus
 }
 #endif

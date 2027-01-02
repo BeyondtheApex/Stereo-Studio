@@ -1,5 +1,4 @@
-// Optional independent queue service. Export studioSubmitPass, not the
-// host-recording callback. No native handles appear in the authoring IR.
+// Optional independent queue service. No native handles appear in the authoring IR.
 #ifndef STUDIO_SUBMIT_PASS_H
 #define STUDIO_SUBMIT_PASS_H
 #include "RenderPass.h"
@@ -121,7 +120,12 @@ typedef struct StudioSubmitPassApi {
     // context may still have work in flight and must survive rejected edits.
     int32_t (*inherit)(void* context, uint32_t view, const void* prior, uint32_t priorView);
 } StudioSubmitPassApi;
+// Manifest v1 exports studioSubmitPass. Manifest v2 exports
+// studioSubmitPassByName and may also export studioRenderPassByName.
+// Names are borrowed and case-sensitive. Return NULL for unsupported names
+// or ABI versions. Returned tables remain immutable until the DLL unloads.
 typedef const StudioSubmitPassApi* (*StudioSubmitPassEntry)(uint32_t abi);
+typedef const StudioSubmitPassApi* (*StudioSubmitPassByNameEntry)(uint32_t abi, const char* name);
 #ifdef __cplusplus
 }
 #endif

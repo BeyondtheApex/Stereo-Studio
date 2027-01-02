@@ -26,15 +26,16 @@ function document(root,manifest){
     return readDocument(file,'renderer')
 }
 
-function validate(m,contract,configVersion){
-    exact(m,['format','version','name','abi','entry','contract','configVersion','platform','architecture',
-        'implementation','library','dependencies','views','requires','failure'],'render pass manifest')
-    require(m.format==='studio-render-pass'&&m.version===1,'Unsupported render pass manifest')
-    require(m.platform==='windows'&&m.architecture==='x64','Unsupported render pass platform or architecture')
-    require((m.entry==='studioRenderPass'||m.entry==='studioSubmitPass')&&m.abi===1,'Incompatible render pass entry or ABI')
-    require(token(m.name)&&token(m.implementation),'Invalid render pass name or implementation')
-    require(version(contract)&&m.contract===contract,'Incompatible port contract')
-    require(version(configVersion)&&m.configVersion===configVersion,'Incompatible configuration version')
+const common=['format','version','platform','architecture','implementation','library','dependencies']
+const fields=['name','abi','entry','contract','configVersion','views','requires','failure']
+function entry(submitted,named){
+    return (submitted?'studioSubmitPass':'studioRenderPass')+(named?'ByName':'')
+}
+function declaration(m,named){
+    const submitted=m.entry===entry(true,named)
+    require((submitted||m.entry===entry(false,named))&&m.abi===1,'Incompatible render pass entry or ABI')
+    require(token(m.name),'Invalid render pass name')
+    require(version(m.contract)&&version(m.configVersion),'Invalid render pass contract or configuration version')
     require(m.failure==='reject','Unsupported render pass failure policy')
     exact(m.views,['mode','maxBatch','history'],'views')
     const {mode,maxBatch,history}=m.views
@@ -42,10 +43,26 @@ function validate(m,contract,configVersion){
         version(maxBatch)&&maxBatch<=(mode==='batch'?32:1),'Invalid render pass view contract')
     require(Array.isArray(m.requires)&&m.requires.length<=64&&m.requires.every(s=>token(s,255))&&
         new Set(m.requires).size===m.requires.length,'Invalid or duplicate render pass requirement')
-    if(m.entry==='studioSubmitPass'){
+    if(submitted){
         const dx=m.requires.includes('D3D12_RESOURCE'),opaque=m.requires.includes('OPAQUE_WIN32_MEMORY')
         require(dx!==opaque&&dx===m.requires.includes('D3D12_FENCE')&&opaque===m.requires.includes('OPAQUE_WIN32_TIMELINE'),
             'Missing external memory or fence declaration, or mixed transports')
+    }
+}
+
+function catalog(m){
+    require(m?.format==='studio-render-pass'&&(m.version===1||m.version===2),'Unsupported render pass manifest')
+    const named=m.version===2
+    exact(m,common.concat(named?['passes']:fields),'render pass manifest')
+    require(m.platform==='windows'&&m.architecture==='x64','Unsupported render pass platform or architecture')
+    require(token(m.implementation),'Invalid render pass implementation')
+    const passes=named?m.passes:[m],byName=new Map()
+    require(Array.isArray(passes)&&passes.length>0,'Expected a nonempty render pass list')
+    for(const pass of passes){
+        if(named)exact(pass,fields,'pass')
+        declaration(pass,named)
+        require(!byName.has(pass.name),'Duplicate render pass '+pass.name)
+        byName.set(pass.name,pass)
     }
     require(Array.isArray(m.dependencies)&&m.dependencies.length<=64,'Invalid render pass dependencies')
     const seen=new Set()
@@ -59,30 +76,41 @@ function validate(m,contract,configVersion){
         if(external)require(typeof dep.external==='string'&&/^[A-Z][A-Z0-9_]{0,63}$/.test(dep.external),
             'Invalid external runtime directory variable')
     }
-    return m
+    return {manifest:m,byName}
 }
 
-export function describe(root,manifest,contract,configVersion){
-    try{return validate(document(root,manifest),contract,configVersion)}
-    catch(error){throw Error('Render pass '+String(manifest)+': '+error.message,{cause:error})}
+function select({byName},contract,configVersion,name){
+    const pass=byName.get(name)
+    require(pass,'Mismatched module name. Unknown render pass '+name)
+    require(pass.contract===contract,'Mismatched module port contract')
+    require(pass.configVersion===configVersion,'Mismatched module configuration version')
+    return pass
 }
 
-export function checkPasses(program,document){
-    const root=path.dirname(path.resolve(document))
+// Single-pass v1 callers may omit the name. V2 never picks an implicit default.
+export function describe(root,manifest,contract,configVersion,name){
+    try{
+        const list=catalog(document(root,manifest))
+        const pass=select(list,contract,configVersion,name===undefined?list.manifest.name:name)
+        return {...list.manifest,...pass}
+    }catch(error){throw Error('Render pass '+String(manifest)+': '+error.message,{cause:error})}
+}
+
+export function checkPasses(program,programFile){
+    const root=path.dirname(path.resolve(programFile))
     const pipelines=program.format==='studio-render-session'?program.pipelines:[{name:'main',graph:program}]
     const seen=new Map()
     for(const {name,graph} of pipelines)for(const step of graph.steps){
         if(step.op!=='external')continue
         const ext=step.extension
         try{
-            let meta=seen.get(ext.manifest)
-            if(!meta){
-                meta=describe(root,ext.manifest,ext.contract,ext.configVersion)
-                seen.set(ext.manifest,meta)
+            let list=seen.get(ext.manifest)
+            if(!list){
+                list=catalog(document(root,ext.manifest))
+                seen.set(ext.manifest,list)
             }
-            for(const key of ['name','contract','configVersion'])
-                require(meta[key]===ext[key],'Mismatched module '+key)
-            require(meta.entry===(ext.execution==='external'?'studioSubmitPass':'studioRenderPass'),
+            const meta=select(list,ext.contract,ext.configVersion,ext.name)
+            require(meta.entry===entry(ext.execution==='external',list.manifest.version===2),
                 'Mismatched execution mode')
             for(const key of ['mode','maxBatch','history'])
                 require(meta.views[key]===ext.views[key],'Mismatched module views.'+key)

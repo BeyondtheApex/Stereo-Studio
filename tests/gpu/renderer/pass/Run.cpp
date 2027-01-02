@@ -6,6 +6,7 @@
 #include <filesystem>
 
 void lifecycle(studio::Device&,const std::filesystem::path&);
+void namedPasses(studio::Device&,const std::filesystem::path&);
 void queueClocks(studio::Device&,const std::filesystem::path&);
 namespace {
 using namespace studio;
@@ -52,6 +53,7 @@ int main(int argc,char** argv)try{
                 device.props.driverVersion,device.props.apiVersion,uint32_t(validation));
     try{
         if(argc==4&&std::string_view(argv[3])=="--queue-clock")queueClocks(device,argv[1]);
+        else if(argc==4&&std::string_view(argv[3])=="--named")namedPasses(device,argv[1]);
         else if(series)lifecycle(device,argv[1]);
         else sample(device,Plan::load(argv[1]));
     }catch(...){device.destroy();throw;}

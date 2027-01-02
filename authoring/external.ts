@@ -4,6 +4,8 @@ import type {View} from './renderer.js'
 import type {RenderExternal,RenderExtension,RenderResource,RenderSlice,RenderRect,
     RenderAccess,RenderPassPort} from './generated/renderer/wire.js'
 
+/** In a v2 manifest, name selects one pass from the shared DLL. The step
+ * name and instance identify uses of that pass in the graph. */
 export type PassPackage=Readonly<Omit<RenderExtension,'views'>&{views:Readonly<RenderExtension['views']>}>
 type ResourceUse=Extract<RenderAccess,'sample'|'read'|'write'|'update'|'uniform'>
 type Port=Readonly<{

@@ -42,7 +42,8 @@ def bake(args, project, paths):
     for stage, binary in paths.values():
         package(project, stage, binary)
     for label, (stage, _) in {**paths, "Reference": ("control", None)}.items():
-        settings = json.dumps(dict(stages=[stage], layers=2))
+        suite = stage == "suite"
+        settings = json.dumps(dict(stages=["pigment", "duet"] if suite else [stage], suite=suite, layers=2))
         (project/"settings.ts").write_text("export const settings="+settings+" as const\n", encoding="utf8")
         run(args.node, ROOT/"authoring/build.mjs", "--renderer", project/"Program.ts",
             "--project-root", project, "--shaders", project/"shaders.json", "--out", project/(label+".ir.json"),
@@ -66,13 +67,15 @@ def snapshot(folder, log, label):
           "Unexpected render pass result: "+log[-2250:])
     rows = list(csv.DictReader((folder/"frames.csv").read_text(encoding="utf8").splitlines()))
     check([int(r["frame"]) for r in rows] == list(range(4)), "Lost a frame")
+    stages = 2 if label == "Suite" else 1
+    calls = 1 if queue else stages + 1
     for row in rows:
         check(int(row["draws"]) == 3 and int(row["dispatches"]) == (0 if native else 2) and
               int(row["submissions"]) == 1 and int(row["readback_bytes"]) == 4128 and
               float(row["gpu_ms"]) > 0, f"Changed pass work: {row}")
         if native:
-            expected = dict(pass_calls=1 if queue else 2, pass_dispatches=2, pass_copy_bytes=0,
-                            pass_instances=1 if queue else 2, pass_libraries=1,
+            expected = dict(pass_calls=calls, pass_dispatches=2*stages, pass_copy_bytes=0,
+                            pass_instances=calls, pass_libraries=1,
                             vulkan_submissions=2 if queue else 1, external_submissions=int(queue),
                             external_waits=int(queue), ownership_barriers=12 if queue else 0,
                             imported_handles=20 if queue else 0)
@@ -85,12 +88,16 @@ def snapshot(folder, log, label):
     # The ordinary control starts afresh each frame. The plugin retains a
     # distinct running sum for each eye for all four frames.
     ordinal = 4 if native else 1
+    pixels(folder, ordinal, stages)
+    return outputs
+
+
+def pixels(folder, ordinal, stages):
     for eye, key in (("A", 11), ("B", 28)):
-        expected = b"".join(bytes((x+key, y+7, ordinal*key, 255)) for y in range(16) for x in range(32))
+        expected = b"".join(bytes((x+stages*key, y+stages*7, ordinal*key, 255)) for y in range(16) for x in range(32))
         stats = struct.pack("<4I", 512, key*ordinal, ordinal, key)
         check((folder/f"results/image{eye}.bin").read_bytes() == expected and
               (folder/f"results/stats{eye}.bin").read_bytes() == stats, "Invalid eye or temporal history")
-    return outputs
 
 
 def compare(args, root, project, paths):
@@ -117,7 +124,10 @@ def compare(args, root, project, paths):
         check(all_files.intersection(files) == ({manifest, library} if native else set()),
               "Wrong set of plugin files")
         if native:
-            binary = info["renderPasses"][selection]["binaries"][key+".dll"]
+            record = info["renderPasses"][selection]
+            if label == "Suite":
+                check(record["names"] == ["duet", "pigment"], "Missing or unused names in package")
+            binary = record["binaries"][key+".dll"]
             check(binary["file"] == library and binary["sha256"] == sha(binary_path),
                   "Packaged implementation differs from the selected implementation")
         prepared.rename(root/(label+"-offline"))
@@ -147,7 +157,10 @@ def compare(args, root, project, paths):
         request.write_text(json.dumps(start), encoding="utf8")
         run(moved/ENTRY, request, cwd=cwd, env=env)
         first = {p.stem: sha(p) for p in (moved/"results").glob("*.bin")}
-        check(first == checksums["Reference"], "First native frame differed from the Slang control")
+        if label == "Suite":
+            pixels(moved, 1, 2)
+        else:
+            check(first == checksums["Reference"], "First native frame differed from the Slang control")
 
         with (moved/library).open("ab") as file:
             file.write(b"changed")
@@ -158,7 +171,7 @@ def compare(args, root, project, paths):
               "Modified pass was accepted: "+proc.stdout[-850:])
     print(json.dumps(dict(host=sha(args.bin/ENTRY), dll=sha(args.pass_dll), queue=sha(args.queue_dll),
                           opaque=sha(args.opaque_dll), frames=4,
-                          tamper_rejected=True, first_frame=first, outputs=checksums), sort_keys=True))
+                          tamper_rejected=True, first_frame=checksums["Reference"], outputs=checksums), sort_keys=True))
 
 
 if __name__ == "__main__":
@@ -174,7 +187,7 @@ if __name__ == "__main__":
     args.queue_dll = args.queue_dll.resolve(strict=True)
     args.opaque_dll = args.opaque_dll.resolve(strict=True)
     paths = {"Selected": ("pigment", args.pass_dll), "Shared": ("prism", args.queue_dll),
-             "Opaque": ("relay", args.opaque_dll)}
+             "Opaque": ("relay", args.opaque_dll), "Suite": ("suite", args.opaque_dll)}
     with TemporaryDirectory(prefix="studio-pass-release-") as folder:
         root = Path(folder)
         project = root/"着色 项目"

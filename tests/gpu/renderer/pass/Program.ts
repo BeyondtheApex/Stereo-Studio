@@ -4,6 +4,7 @@ import {apply,type FilterMode} from './filters/index.js'
 import {settings} from './settings.js'
 
 interface Options {
+  suite?:boolean
   queueFault?:{sequence:number;behavior:1|2|3|4|5};layers:number;stages:readonly (FilterMode|'control')[]
   width?:number;height?:number;reverse?:boolean;separate?:boolean;publish?:boolean;batchWidth?:1|2;interrupt?:{sequence:number;eye:number}
 }
@@ -27,8 +28,11 @@ export function build(options:Options){
   for(const [index,mode] of stages.entries()){
     const name='color'+index
     const filtered=options.separate?undefined:g.image('pass'+index,{...shape,layers:mode==='common'?1:layers})
-    const inputs=(mode==='common'?views.slice(0,1):views).map(v=>({
-      ...v,target:!filtered?g.image('out'+index+v.id,{...shape,layers:1})
+    const inputs=(mode==='common'?views.slice(0,1):views).map((v,eye)=>({
+      ...v,
+      // Each external queue must own disjoint resources.
+      guide:mode==='echo'?g.buffer('key'+index+v.id,4,[11+eye*17]):v.guide,
+      target:!filtered?g.image('out'+index+v.id,{...shape,layers:1})
         :g.slice(filtered,mode==='common'?0:v.layer,1),
       counters:g.buffer('counts'+index+v.id,16)
     }))
@@ -42,7 +46,7 @@ export function build(options:Options){
       const {source,guide,target,counters}=inputs[0]!
       apply(g,name,{mode,input:{source,guide,target,counters}})
     }else{
-      apply(g,name,{mode,views:inputs,batchWidth:options.batchWidth,interrupt:options.interrupt,queueFault:options.queueFault})
+      apply(g,name,{mode,views:inputs,suite:options.suite,batchWidth:options.batchWidth,interrupt:options.interrupt,queueFault:options.queueFault})
     }
     for(const [i,v] of views.entries()){
       const entry=inputs[mode==='common'?0:i]!

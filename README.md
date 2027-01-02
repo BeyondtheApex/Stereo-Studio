@@ -23,6 +23,10 @@ node authoring/build.mjs creation/late-train.ts
 
 在另一个终端重新编译同一份场景，播放器会自动加载更新。仅构建独立运行时可用 ./tools/build.ps1 -RuntimeOnly。仅构建渲染器可用 ./tools/build.ps1 -RendererOnly。
 
+### 一个 DLL 提供多个渲染 Pass
+
+超分、插帧、降噪等功能可以共用一个 DLL 和一份清单。项目用 `extension.name` 选取功能，每个节点独立配置、绑定资源和维护历史。参见[多 Pass 接口和打包示例](src/renderer/ExternalPasses.md)。
+
 ### 独立宿主的控制通道与上传测试
 
 Windows 上需要本机遥测和配置时，用 `-RendererOnly -ControlPort` 构建 `studio_control_port`。它只负责命名管道、排队及现有协议编解码。宿主创建 `studio::control::Port` 并在自己的更新循环中调用 `poll`，自行决定可用命令、状态与回执。参见 [最小宿主](tests/runtime/ControlHost.cpp) 和 [订阅与重连测试](tests/runtime/standalone_control.py)。默认独立渲染器保持原有依赖。

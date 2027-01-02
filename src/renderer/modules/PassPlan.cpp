@@ -16,7 +16,7 @@ bool identifier(std::string_view s){
 }
 
 std::shared_ptr<const ExternalPlan> validate(const RenderExternal& step,const RendererIR& ir,
-                                             const std::filesystem::path& root){
+                                             const std::filesystem::path& root,Manifests& manifests){
     const auto& e=step.extension;
     auto require=[&](bool valid,const std::string& message){
         if(!valid)throw std::invalid_argument("Extension "+e.name+" / "+step.instance+" / "+message);
@@ -102,7 +102,11 @@ std::shared_ptr<const ExternalPlan> validate(const RenderExternal& step,const Re
         require(end==(r.format==RenderFormat::Buffer?r.width:r.layers),"partial queue ownership");
     }
     Metadata metadata;
-    try{metadata=describe(root,e.manifest,e.contract,e.configVersion);}
+    try{
+        auto [it,first]=manifests.try_emplace(e.manifest);
+        if(first)it->second=detail::read(root,e.manifest);
+        metadata=it->second.select(e.name,e.contract,e.configVersion);
+    }
     catch(const std::exception& error){
         throw std::invalid_argument(step.name+" / "+e.name+" / "+step.instance+" / "+e.manifest+" / "+error.what());
     }
